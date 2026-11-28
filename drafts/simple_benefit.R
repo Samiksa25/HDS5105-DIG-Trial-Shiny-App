@@ -14,7 +14,7 @@ benefit <- dig %>%
 Benefit <- ggplot(benefit, aes(x = age_group, y = percent, fill = group)) +
   geom_bar(position = position_dodge(width = 0.6), stat = "identity", color = "#e9ecef", width = 0.6) +
   geom_text(aes(label = paste0(round(percent, 1), "%")), position = position_dodge(width = 0.6), vjust = -0.5) +
-  scale_fill_manual(values = c("#6e03ab", "#0ac219")) +
+  scale_fill_manual(values = c("#8ec5ff", "#1e3a8a")) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
   theme_ipsum() +
   theme(legend.position = "bottom") +
@@ -32,7 +32,7 @@ benefit_diab <- dig %>%
 Benefit_diab <- ggplot(benefit_diab, aes(x = diabetes, y = percent, fill = group)) +
   geom_bar(position = position_dodge(width = 0.6), stat = "identity", color = "#e9ecef", width = 0.6) +
   geom_text(aes(label = paste0(round(percent, 1), "%")), position = position_dodge(width = 0.6), vjust = -0.5) +
-  scale_fill_manual(values = c("#6e03ab", "#0ac219")) +
+  scale_fill_manual(values = c("#8ec5ff", "#1e3a8a")) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
   theme_ipsum() +
   theme(legend.position = "bottom") +
