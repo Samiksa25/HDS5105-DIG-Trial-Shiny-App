@@ -12,8 +12,6 @@ library(hrbrthemes)
 library(tidyr)
 library(bsicons)
 library(plotly)
-library(shinyWidgets)
-library(shinyjs)
 
 
 # ============================================================
@@ -50,379 +48,624 @@ dig$diabetes <- factor(
 # 3. USER INTERFACE
 # ============================================================
 
-ui <- page_fillable(
-  title = "DIG Trial Explorer",
-  theme = bs_theme(
-    version = 5,
-    bg = "#0b1224",
-    fg = "#e5eaf5",
-    primary = "#35bdf2",
-    secondary = "#bd82ef"
-  ),
+ui <- page_navbar(
   
-  navset_pill_list(
-    id = "main_nav",
+  # ----------------------------------------------------------
+  # OVERVIEW
+  # ----------------------------------------------------------
+  
+  nav_panel(
+    title = "Overview",
     
-    nav_panel(
-      "Overview",
+    div(
+      class = "overview-wrap",
+      
       div(
-        class = "dashboard-content",
-        h2("Trial at a glance"),
-        uiOutput("overview_kpis"),
+        style = "text-align: center; padding: 40px 0 24px;",
         
-        layout_columns(
-          col_widths = c(6, 6),
-          card(
-            card_header("Baseline"),
-            tableOutput("overview_baseline"),
-            p(class = "small-note",
-              "A comparison of patient characteristics at baseline.")
-          ),
-          card(
-            card_header("Outcomes"),
-            plotOutput("overview_outcomes_plot", height = "190px"),
-            p(class = "small-note",
-              "Risk differences compare Digoxin with Placebo.")
-          )
+        h1(
+          "Digoxin: an old medicine, a fair test",
+          style = "font-weight: 800; letter-spacing: 1px; margin-bottom: 16px;"
         ),
         
-        layout_columns(
-          col_widths = c(6, 6),
-          card(
-            card_header("Survival"),
-            p(
-              "The survival data-readiness checks are available on the Survival page.",
-              class = "small-note"
-            )
-          ),
-          card(
-            card_header("Subgroups"),
-            p(
-              "Compare treatment outcomes by age or diabetes on the Subgroups page.",
-              class = "small-note"
-            )
-          )
-        ),
-        
-        card(
-          card_header("Safety"),
-          p(
-            "Safety event comparisons are available on the Safety page.",
-            class = "small-note"
-          )
-        ),
-        
-        div(
-          class = "dashboard-legend",
-          span(class = "legend-blue"), " Digoxin",
-          span(class = "legend-purple"), " Placebo"
-        )
-      )
-    ),
-    
-    nav_panel(
-      "Baseline",
-      div(
-        class = "dashboard-content",
-        h2("Baseline characteristics"),
-        card(
-          card_header("Patient characteristics"),
-          plotlyOutput("expert_demographic_plot", height = "380px")
-        ),
-        layout_columns(
-          col_widths = c(6, 6),
-          card(
-            card_header("Age distribution"),
-            plotlyOutput("expert_age_plot", height = "300px")
-          ),
-          card(
-            card_header("BMI distribution"),
-            plotlyOutput("expert_bmi_plot", height = "300px")
-          )
-        )
-      )
-    ),
-    
-    nav_panel(
-      "Outcomes",
-      div(
-        class = "dashboard-content",
-        h2("Treatment outcomes"),
-        card(
-          card_header("Treatment outcomes by group"),
-          plotlyOutput("expert_outcome_plot", height = "380px")
-        ),
-        layout_columns(
-          col_widths = c(6, 6),
-          card(
-            card_header("Relative risk and risk difference"),
-            tableOutput("expert_effect_table")
-          ),
-          card(
-            card_header("Statistical test results"),
-            tableOutput("expert_tests_table")
-          )
-        ),
-        card(
-          card_header("P-value comparison"),
-          plotOutput("expert_pvalue_plot", height = "280px")
-        )
-      )
-    ),
-    
-    nav_panel(
-      "Survival",
-      div(
-        class = "dashboard-content",
-        h2("Survival analysis"),
-        card(
-          card_header("Survival data readiness"),
-          tableOutput("expert_survival_check")
-        ),
         p(
-          class = "small-note",
-          "Kaplan-Meier and Cox regression analyses should only be added ",
-          "after the event and censoring definitions have been verified."
+          "See who took part, what changed, and who benefited most.",
+          style = "color: #6b7280; font-size: 18px;"
         )
-      )
-    ),
-    
-    nav_panel(
-      "Subgroups",
-      div(
-        class = "dashboard-content",
-        h2("Subgroup analysis"),
-        selectInput(
-          "benefit_chart",
-          "Select subgroup:",
-          choices = c("By age", "By diabetes")
+      ),
+      
+      hr(
+        style = "width: 100%; height: 12px; border: none;
+        border-radius: 7px; opacity: 1; margin: 0 0 40px;
+        background: linear-gradient(to right, #0b5cbf, rgba(11, 92, 191, 0));"
+      ),
+      
+      layout_columns(
+        col_widths = c(6, 6),
+        gap = "40px",
+        
+        tags$img(
+          src = "banner.png",
+          style = "width: 100%; height: 100%; max-height: 440px;
+          object-fit: cover; border-radius: 12px;"
         ),
-        card(
-          card_header("Treatment outcomes across subgroups"),
-          plotlyOutput("benefit_plot", height = "380px")
-        )
-      )
-    ),
-    
-    nav_panel(
-      "Safety",
-      div(
-        class = "dashboard-content",
-        h2("Safety outcomes"),
-        card(
-          card_header("Adverse events by treatment group"),
-          plotOutput("overview_safety_plot", height = "300px")
-        ),
-        card(
-          card_header("Data quality"),
-          plotlyOutput("expert_missing_plot", height = "300px")
+        
+        layout_column_wrap(
+          width = 1,
+          gap = "24px",
+          
+          value_box(
+            title = "Patients in the trial",
+            value = "6,800",
+            showcase = bs_icon("people"),
+            theme = "primary"
+          ),
+          
+          value_box(
+            title = "Heart failure hospital stays",
+            value = "35% → 27%",
+            showcase = bs_icon("hospital"),
+            theme = "primary"
+          ),
+          
+          value_box(
+            title = "Lower risk of hospital stay",
+            value = "23%",
+            showcase = bs_icon("heart-pulse"),
+            theme = "primary"
+          )
         )
       )
     )
   ),
   
-  header = tags$style(HTML("
-    body {
-      background: #0b1224;
-      color: #e5eaf5;
-      font-family: Arial, sans-serif;
+  
+  # ----------------------------------------------------------
+  # PATIENTS
+  # ----------------------------------------------------------
+  
+  nav_panel(
+    title = "Patients",
+    
+    selectInput(
+      inputId = "patient_chart",
+      label = "What would you like to see?",
+      choices = c(
+        "Age",
+        "BMI",
+        "Heart rate",
+        "Blood pressure",
+        "Race",
+        "Medical history"
+      )
+    ),
+    
+    plotOutput("age_plot")
+  ),
+  
+  
+  # ----------------------------------------------------------
+  # DID IT HELP?
+  # ----------------------------------------------------------
+  
+  nav_panel(
+    title = "Did it help?",
+    
+    selectInput(
+      inputId = "effect_chart",
+      label = "What would you like to see?",
+      choices = c("Overall result", "Over time")
+    ),
+    
+    plotOutput("effect_plot")
+  ),
+  
+  
+  # ----------------------------------------------------------
+  # WHO BENEFITED?
+  # ----------------------------------------------------------
+  
+  nav_panel(
+    title = "Who benefited?",
+    
+    selectInput(
+      inputId = "benefit_chart",
+      label = "What would you like to see?",
+      choices = c("By age", "By diabetes")
+    ),
+    
+    plotOutput("benefit_plot")
+  ),
+  
+  
+  # ----------------------------------------------------------
+  # EXPERT MODE SWITCH
+  # ----------------------------------------------------------
+  
+  nav_item(
+    div(
+      style = "position: absolute; right: 40px; top: 50%;
+      transform: translateY(-50%); margin-top: 8px;",
+      
+      input_switch(
+        id = "expert_mode",
+        label = "Expert",
+        width = "auto"
+      )
+    )
+  ),
+  
+  
+  # ----------------------------------------------------------
+  # EXPERT ANALYSIS - SINGLE DASHBOARD PAGE
+  # ----------------------------------------------------------
+  
+  
+  nav_panel(
+    title = "Expert analysis",
+    
+    conditionalPanel(
+      condition = "input.expert_mode == true",
+      
+      div(
+        class = "expert-dashboard",
+        
+        div(
+          class = "dashboard-header",
+          h2("DIG Trial Dashboard"),
+          p("Explore patient characteristics, treatment outcomes and statistical findings.")
+        ),
+        
+        # KPI CARDS
+        
+        fluidRow(
+          column(
+            3,
+            div(
+              class = "dashboard-kpi",
+              div(class = "kpi-icon", bs_icon("people")),
+              h6("Total patients"),
+              h3(textOutput("kpi_patients"))
+            )
+          ),
+          column(
+            3,
+            div(
+              class = "dashboard-kpi",
+              div(class = "kpi-icon", bs_icon("hospital")),
+              h6("Hospitalisations"),
+              h3(textOutput("kpi_hospitalisations"))
+            )
+          ),
+          column(
+            3,
+            div(
+              class = "dashboard-kpi",
+              div(class = "kpi-icon", bs_icon("heart-pulse")),
+              h6("Overall mortality"),
+              h3(textOutput("kpi_mortality"))
+            )
+          ),
+          column(
+            3,
+            div(
+              class = "dashboard-kpi",
+              div(class = "kpi-icon", bs_icon("activity")),
+              h6("Complete records"),
+              h3(textOutput("kpi_complete"))
+            )
+          )
+        ),
+        
+        # FIRST ROW: TREATMENT OUTCOMES
+        
+        fluidRow(
+          column(
+            12,
+            div(
+              class = "dashboard-panel",
+              h4("Treatment outcomes"),
+              p("Comparison of observed outcomes in the Placebo and Digoxin groups."),
+              plotlyOutput("expert_outcome_plot", height = "380px"),
+              tableOutput("debug_outcome"),
+              div(
+                class = "chart-explanation",
+                "How to read this: The chart compares the percentage of patients experiencing each outcome. Lower percentages indicate fewer recorded events."
+              )
+            )
+          )
+        ),
+        
+        # SECOND ROW: AGE AND BMI
+        
+        fluidRow(
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Age distribution"),
+              plotlyOutput("expert_age_plot", height = "420px"),
+              div(
+                class = "chart-explanation",
+                "How to read this: The curves show where patients' ages are concentrated. Similar curves suggest similar age distributions."
+              )
+            )
+          ),
+          
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("BMI distribution"),
+              plotlyOutput("expert_bmi_plot", height = "420px"),
+              div(
+                class = "chart-explanation",
+                "How to read this: The violin width shows where values are concentrated. The box shows the middle half of BMI values."
+              )
+            )
+          )
+        ),
+        
+        # THIRD ROW: DEMOGRAPHICS AND DATA QUALITY
+        
+        fluidRow(
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Patient characteristics"),
+              p("Distribution of patients across demographic categories."),
+              plotlyOutput("expert_demographic_plot", height = "420px"),
+              div(
+                class = "chart-explanation",
+                "How to read this: The percentages show the composition of each treatment group by sex, race, diabetes and hypertension."
+              )
+            )
+          ),
+          
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Data quality"),
+              h5(textOutput("expert_complete_records")),
+              plotlyOutput("expert_missing_plot", height = "420px"),
+              div(
+                class = "chart-explanation",
+                "How to read this: Longer bars indicate variables with more missing information. Variables with no missing values are excluded from this chart."
+              )
+            )
+          )
+        ),
+        
+        # FOURTH ROW: TREATMENT TABLES
+        
+        fluidRow(
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Outcome counts and percentages"),
+              tableOutput("expert_treatment_table")
+            )
+          ),
+          
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Treatment effect estimates"),
+              tableOutput("expert_effect_table"),
+              div(
+                class = "chart-explanation",
+                "Risk difference compares the two groups in percentage points. Relative risk compares their event risks."
+              )
+            )
+          )
+        ),
+        
+        # FIFTH ROW: STATISTICAL ANALYSIS
+        
+        fluidRow(
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Statistical evidence"),
+              plotOutput("expert_pvalue_plot", height = "280px"),
+              div(
+                class = "chart-explanation",
+                "How to read this: The dashed line marks p = 0.05. Points to the left are below this commonly used threshold."
+              )
+            )
+          ),
+          
+          column(
+            6,
+            div(
+              class = "dashboard-panel",
+              h4("Statistical test results"),
+              tableOutput("expert_tests_table"),
+              div(
+                class = "chart-explanation",
+                "A p-value below 0.05 is commonly considered statistically significant. It does not measure the size or importance of an effect."
+              )
+            )
+          )
+        ),
+        
+        # SIXTH ROW: SURVIVAL ANALYSIS
+        
+        fluidRow(
+          column(
+            12,
+            div(
+              class = "dashboard-panel",
+              h4("Survival analysis data checks"),
+              p("Follow-up time and censoring information must be verified before survival curves or a Cox model can be calculated."),
+              tableOutput("expert_survival_check")
+            )
+          )
+        )
+      )
+    ),
+    
+    # MESSAGE WHEN EXPERT MODE IS OFF
+    
+    conditionalPanel(
+      condition = "input.expert_mode != true",
+      
+      div(
+        class = "expert-off",
+        h3("Expert analysis"),
+        p("Switch on Expert mode to view the detailed trial dashboard.")
+      )
+    )
+  ),
+  
+  
+  
+  # ----------------------------------------------------------
+  # NAVIGATION BAR SETTINGS
+  # ----------------------------------------------------------
+  
+  title = "DIG Trial explorer",
+  
+  theme = bs_theme(
+    version = 5,
+    bootswatch = "minty",
+    primary = "#315c9b",
+    bg = "#f4f7fb",
+    fg = "#253247"
+  ),
+  
+  navbar_options = navbar_options(
+    collapsible = FALSE
+  ),
+  
+  header = tags$style("
+
+    .navbar-brand {
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
-    .bslib-page-fill {
-      padding: 14px;
+    .navbar-collapse {
+      justify-content: center;
     }
 
-    .navset-pill-list {
-      display: flex;
-      gap: 20px;
-      min-height: calc(100vh - 28px);
-      background: #0b1224;
-    }
-
-    .navset-pill-list > .nav {
-      flex: 0 0 245px;
-      background: #070e1d;
-      border-radius: 14px 0 0 14px;
-      padding: 105px 10px 20px;
-      position: relative;
-    }
-
-    .navset-pill-list > .nav::before {
-      content: 'DIG Trial Explorer';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      min-height: 85px;
-      padding: 28px 18px;
-      color: white;
-      font-size: 20px;
-      font-weight: 700;
-      border-bottom: 1px solid #25334e;
-    }
-
-    .navset-pill-list > .nav .nav-link {
-      color: #9aa8c2;
-      border-radius: 8px;
-      padding: 15px 20px;
-      margin-bottom: 5px;
-      font-size: 16px;
-    }
-
-    .navset-pill-list > .nav .nav-link.active {
-      background: #172746;
-      color: #ffffff;
-      border-left: 4px solid #35bdf2;
-    }
-
-    .navset-pill-list > .tab-content {
-      flex: 1;
-      min-width: 0;
-      padding: 12px 20px;
-      background: #0b1224;
-    }
-
-    .dashboard-content {
-      max-width: 1500px;
+    .navbar-nav {
+      flex-grow: 0;
       margin: 0 auto;
-      padding: 12px;
+      background: white;
+      border-radius: 999px;
+      padding: 6px;
+      gap: 16px;
     }
 
-    .dashboard-content h2 {
-      font-size: 25px;
-      font-weight: 750;
-      color: #f1f5ff;
-      margin: 5px 0 18px;
+    .navbar-nav .nav-link {
+      border-radius: 999px;
+      padding: 10px 28px !important;
+      color: #0b5cbf !important;
+    }
+
+    .navbar-nav .nav-link.active {
+      background: #0b5cbf;
+      color: white !important;
+    }
+
+    .overview-wrap {
+      max-width: 1100px;
+      margin: 0 auto !important;
+      padding: 0 24px 24px;
+    }
+
+    body {
+      background: #f4f7fb;
+      color: #253247;
+    }
+
+    .navbar {
+      box-shadow: 0 2px 12px rgba(30, 55, 90, .08);
     }
 
     .card {
-      background: #121e38;
-      border: 1px solid #263757;
-      border-radius: 18px;
-      color: #e5eaf5;
-      margin-bottom: 16px;
-      box-shadow: none;
+      border: 1px solid #e5eaf2;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(35, 55, 85, .05);
+      margin-bottom: 12px;
     }
 
     .card-header {
-      background: transparent;
-      color: #f1f5ff;
-      border-bottom: none;
-      font-size: 17px;
+      background: #ffffff;
+      color: #263b5a;
       font-weight: 700;
-      padding: 16px 18px 5px;
+      border-bottom: 1px solid #edf0f5;
+      padding: 14px 18px;
     }
 
     .card-body {
-      padding: 14px 18px 18px;
+      padding: 18px;
     }
 
-    .small-note {
-      color: #94a3bd;
-      font-size: 12px;
-      margin-top: 8px;
+    /* EXPERT DASHBOARD */
+
+    .expert-dashboard {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #edf3fc;
+      border-radius: 20px;
     }
 
-    .form-label {
-      color: #aab8d0;
+    .dashboard-header {
+      padding: 12px 4px 22px;
     }
 
-    .form-select {
-      background-color: #172746;
-      color: white;
-      border-color: #344767;
+    .dashboard-header h2 {
+      font-size: 27px;
+      font-weight: 800;
+      color: #203a60;
+      margin-bottom: 6px;
     }
 
-    table {
-      color: #dce5f5 !important;
+    .dashboard-header p {
+      color: #718096;
+      font-size: 14px;
     }
 
-    .table {
-      --bs-table-bg: transparent;
-      --bs-table-color: #dce5f5;
-      --bs-table-border-color: #263757;
-    }
-
-    .dashboard-legend {
-      color: #9aa8c2;
-      padding: 5px 0 20px;
-    }
-
-    .legend-blue, .legend-purple {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      margin-left: 8px;
-    }
-
-    .legend-blue {
-      background: #35bdf2;
-    }
-
-    .legend-purple {
-      background: #bd82ef;
-    }
-
-    .overview-kpi-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .overview-kpi {
-      background: #121e38;
-      border: 1px solid #263757;
+    .dashboard-kpi {
+      background: linear-gradient(145deg, #ffffff, #f3f6fd);
+      border: 1px solid #e3eaf5;
       border-radius: 18px;
       padding: 20px;
-      min-height: 120px;
+      min-height: 135px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 18px rgba(40, 65, 110, 0.06);
     }
 
-    .overview-kpi-title {
-      color: #aab8d0;
-      font-size: 15px;
+    .dashboard-kpi h6 {
+      color: #65748b;
+      font-size: 13px;
+      margin-top: 12px;
     }
 
-    .overview-kpi-value {
-      color: #35bdf2;
-      font-size: 34px;
+    .dashboard-kpi h3 {
+      color: #203a60;
+      font-weight: 800;
+      font-size: 27px;
+      margin-top: 5px;
+    }
+
+    .kpi-icon {
+      color: #315c9b;
+      font-size: 22px;
+    }
+
+    .dashboard-panel {
+      background: #ffffff;
+      border: 1px solid #e1e9f4;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      box-shadow: 0 5px 18px rgba(40, 65, 110, 0.05);
+      overflow-x: auto;
+    }
+
+    .dashboard-panel h4 {
+      color: #263b5a;
+      font-size: 16px;
       font-weight: 750;
-      margin-top: 3px;
+      margin-bottom: 8px;
     }
 
-    .overview-kpi-placebo {
-      color: #bd82ef;
-      font-size: 15px;
+    .dashboard-panel > p {
+      color: #8995a8;
+      font-size: 12px;
+      margin-bottom: 15px;
     }
 
-    @media(max-width: 850px) {
-      .navset-pill-list {
-        display: block;
+    .chart-explanation {
+      background: #f1f5fc;
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-top: 12px;
+      color: #61718a;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .dashboard-panel table {
+      width: 100%;
+      font-size: 12px;
+    }
+
+    .dashboard-panel .table {
+      margin-bottom: 0;
+    }
+
+    .expert-off {
+      background: #edf3fc;
+      padding: 70px 20px;
+      text-align: center;
+      border-radius: 18px;
+      color: #315c9b;
+    }
+
+    @media (max-width: 768px) {
+      .expert-dashboard {
+        padding: 12px;
       }
 
-      .navset-pill-list > .nav {
-        width: 100%;
-        padding: 85px 10px 10px;
-        border-radius: 14px;
+      .dashboard-kpi {
+        min-height: 115px;
       }
 
-      .navset-pill-list > .tab-content {
-        padding: 10px 0;
-      }
-
-      .overview-kpi-row {
-        grid-template-columns: 1fr;
+      .dashboard-panel {
+        padding: 14px;
       }
     }
-  "))
+
+  "),
+  
+  # ----------------------------------------------------------
+  # SIDEBAR FILTERS
+  # ----------------------------------------------------------
+  
+  sidebar = sidebar(
+    open = "closed",
+    
+    checkboxGroupInput(
+      inputId = "sex",
+      label = "Sex",
+      choices = c("Male" = 1, "Female" = 2),
+      selected = c(1, 2)
+    ),
+    
+    checkboxGroupInput(
+      inputId = "race",
+      label = "Race",
+      choices = c("White" = 1, "Non-white" = 2),
+      selected = c(1, 2)
+    ),
+    
+    sliderInput(
+      inputId = "age",
+      label = "Age",
+      min = 21,
+      max = 90,
+      value = c(21, 90)
+    )
+  )
 )
 
 
+# ============================================================
 # 4. SERVER
 # ============================================================
 
-server <- function(input, output, session) {
+server <- function(input, output) {
   
   # ----------------------------------------------------------
   # COMMON FILTERED DATA
@@ -440,83 +683,50 @@ server <- function(input, output, session) {
     
   })
   
-  observeEvent(input$mode, {
-    if (input$mode == "Expert") {
-      nav_hide("main_nav", "Overview")
-      nav_hide("main_nav", "Patients")
-      nav_hide("main_nav", "Did it help?")
-      nav_hide("main_nav", "Who benefited?")
-      nav_show("main_nav", "Expert analysis")
-      nav_select("main_nav", "Expert analysis")
-      toggle_sidebar("filters", open = FALSE)
-      shinyjs::hide(selector = ".collapse-toggle")
-    } else {
-      nav_show("main_nav", "Overview")
-      nav_show("main_nav", "Patients")
-      nav_show("main_nav", "Did it help?")
-      nav_show("main_nav", "Who benefited?")
-      nav_hide("main_nav", "Expert analysis")
-      nav_select("main_nav", "Overview")
-      shinyjs::show(selector = ".collapse-toggle")
-    }
-  })
-  
-  observeEvent(input$reset_filters, {
-    updateCheckboxGroupInput(session, "sex", selected = c(1, 2))
-    updateCheckboxGroupInput(session, "race", selected = c(1, 2))
-    updateSliderInput(session, "age", value = c(21, 90))
-  })
-  observeEvent(input$go_page, {
-    nav_select("main_nav", input$go_page)
-  })
-  
-  observeEvent(input$go_expert, {
-    updateRadioGroupButtons(session, "mode", selected = "Expert")
-  })
   
   # ----------------------------------------------------------
   # PATIENTS
   # ----------------------------------------------------------
   
   
-  output$age_plot <- renderPlotly({
+  output$age_plot <- renderPlot({
     filtered <- filtered_data()
     if (input$patient_chart == "Age") {
       Age <- filtered %>%
         ggplot( aes(x=AGE, fill=group)) +
         geom_histogram( color="#e9ecef", alpha=0.6, position = 'identity', binwidth = 5) +
-        scale_fill_manual(values=c("#8ec5ff", "#1e3a8a")) +
+        scale_fill_manual(values=c("#6e03ab", "#0ac219")) +
         theme_ipsum() +
         coord_cartesian(xlim = c(20, 95)) +
         labs(title = "How old were the patients?",
              x = "Age (years)",
              y = "Number of patients",
              fill = "")
-      ggplotly(Age) %>% style(hovertemplate = "Age: %{x}<br>Patients: %{y}<extra>%{fullData.name}</extra>")
+      Age
     } else if (input$patient_chart == "BMI"){
       Bmi <- filtered %>%
         ggplot( aes(x=BMI, fill=group)) +
         geom_histogram( color="#e9ecef", alpha=0.6, position = 'identity', binwidth = 2, na.rm = TRUE) +
-        scale_fill_manual(values=c("#8ec5ff", "#1e3a8a")) +
+        scale_fill_manual(values=c("#6e03ab", "#0ac219")) +
         theme_ipsum() +
         coord_cartesian(xlim = c(10, 60)) +
         labs(title = "Body weight of the patients",
              x = "BMI (kg/m²)",
              y = "Number of patients",
              fill = "")
-      ggplotly(Bmi) %>% style(hovertemplate = "BMI: %{x}<br>Patients: %{y}<extra>%{fullData.name}</extra>")
+      Bmi
     } else if (input$patient_chart == "Heart rate"){ 
       HR <- filtered %>%
         ggplot( aes(x=HEARTRTE, fill=group)) +
         geom_histogram( color="#e9ecef", alpha=0.6, position = 'identity', binwidth = 5, na.rm = TRUE) +
-        scale_fill_manual(values=c("#8ec5ff", "#1e3a8a")) +
+        scale_fill_manual(values=c("#6e03ab", "#0ac219")) +
         theme_ipsum() +
         coord_cartesian(xlim = c(30, 160)) +
         labs(title = "What were the patients' heart rates?",
              x = "Heart rate (beats/min)",
              y = "Number of patients",
              fill = "")
-      ggplotly(HR) %>% style(hovertemplate = "Heart rate: %{x} bpm<br>Patients: %{y}<extra>%{fullData.name}</extra>")
+      HR
     }else if (input$patient_chart == "Blood pressure"){
       BP <- ggplot(filtered) +
         geom_histogram( aes(x = SYSBP, y = after_stat(count), fill= group), color="#e9ecef",alpha = 0.6, position = 'identity', binwidth = 10, na.rm = TRUE) +
@@ -526,9 +736,9 @@ server <- function(input, output, session) {
              x = "Blood pressure(mmHg)",
              y = "Number of patients",
              fill = "") +
-        scale_fill_manual(values = c("#8ec5ff", "#1e3a8a")) +
-        annotate("text", x = 190, y = 300, label = "Systolic") +
-        annotate("text", x = 40, y = -300, label = "Diastolic") +
+        scale_fill_manual(values = c("#6e03ab", "#0ac219")) +
+        annotate("label", x = 190, y = 300, label = "Systolic") +
+        annotate("label", x = 40, y = -300, label = "Diastolic") +
         scale_y_continuous(labels = abs)
       BP
     }else if (input$patient_chart == "Race"){
@@ -536,14 +746,14 @@ server <- function(input, output, session) {
       Race <- ggplot(filtered, aes(x = race, fill = group)) +
         geom_bar(position = "dodge", color = "#e9ecef", width = 0.4) +
         coord_flip() +
-        scale_fill_manual(values = c("#8ec5ff", "#1e3a8a")) +
+        scale_fill_manual(values = c("#6e03ab", "#0ac219")) +
         theme_ipsum() + theme(legend.position = "bottom") +
         guides(fill = guide_legend(reverse = TRUE)) +
         labs(title = "Ethnic background of the patients",
              x = "",
              y = "Number of patients",
              fill = "")
-      ggplotly(Race) %>% style(hovertemplate = "%{y}<br>Patients: %{x}<extra>%{fullData.name}</extra>")
+      Race
     }else if (input$patient_chart == "Medical history"){
       history <- filtered %>%
         group_by(group) %>%
@@ -559,7 +769,7 @@ server <- function(input, output, session) {
       History <- ggplot(history_long, aes(x = reorder(condition, percent), y = percent, fill = group)) +
         geom_col(position = "dodge", color = "#e9ecef", width = 0.4) +
         coord_flip() +
-        scale_fill_manual(values = c("#8ec5ff", "#1e3a8a")) +
+        scale_fill_manual(values = c("#6e03ab", "#0ac219")) +
         theme_ipsum() +
         theme(legend.position = "bottom") +
         guides(fill = guide_legend(reverse = TRUE)) +
@@ -567,7 +777,7 @@ server <- function(input, output, session) {
              x = "",
              y = "Percentage of patients (%)",
              fill = "")
-      ggplotly(History) %>% style(hovertemplate = "%{y}<br>%{x:.1f}% of patients<extra>%{fullData.name}</extra>")  }  
+      History  }
   })
   
   output$expert_age_plot <- renderPlotly({
@@ -659,7 +869,7 @@ server <- function(input, output, session) {
   # DID IT HELP?
   # ----------------------------------------------------------
   
-  output$effect_plot <- renderPlotly({
+  output$effect_plot <- renderPlot({
     
     filtered <- filtered_data()
     
@@ -681,7 +891,7 @@ server <- function(input, output, session) {
           values_to = "percent"
         )
       
-      ggplotly(ggplot(
+      ggplot(
         effect_long,
         aes(x = outcome, y = percent, fill = group)
       ) +
@@ -697,7 +907,7 @@ server <- function(input, output, session) {
           width = 0.4
         ) +
         scale_fill_manual(
-          values = c("#8ec5ff", "#1e3a8a")
+          values = c("#6e03ab", "#0ac219")
         ) +
         theme_ipsum() +
         theme(
@@ -711,7 +921,7 @@ server <- function(input, output, session) {
           x = "",
           y = "Percentage of patients (%)",
           fill = ""
-        )) %>% style(hovertemplate = "%{x}<br>%{y:.1f}% of patients<extra>%{fullData.name}</extra>")
+        )
       
     } else if (input$effect_chart == "Over time") {
       
@@ -734,7 +944,7 @@ server <- function(input, output, session) {
           values_to = "percent"
         )
       
-      ggplotly(ggplot(
+      ggplot(
         by_year_long,
         aes(x = time, y = percent, fill = group)
       ) +
@@ -750,7 +960,7 @@ server <- function(input, output, session) {
           vjust = -0.5
         ) +
         scale_fill_manual(
-          values = c("#8ec5ff", "#1e3a8a")
+          values = c("#6e03ab", "#0ac219")
         ) +
         scale_y_continuous(
           expand = expansion(mult = c(0, 0.1))
@@ -765,7 +975,7 @@ server <- function(input, output, session) {
           x = "",
           y = "Percentage of patients (%)",
           fill = ""
-        )) %>% style(hovertemplate = "%{x}<br>%{y:.1f}% of patients<extra>%{fullData.name}</extra>")
+        )
     }
     
   })
@@ -775,7 +985,7 @@ server <- function(input, output, session) {
   # WHO BENEFITED?
   # ----------------------------------------------------------
   
-  output$benefit_plot <- renderPlotly({
+  output$benefit_plot <- renderPlot({
     
     filtered <- filtered_data()
     
@@ -788,7 +998,7 @@ server <- function(input, output, session) {
           .groups = "drop"
         )
       
-      ggplotly(ggplot(
+      ggplot(
         benefit,
         aes(x = age_group, y = percent, fill = group)
       ) +
@@ -804,7 +1014,7 @@ server <- function(input, output, session) {
           vjust = -0.5
         ) +
         scale_fill_manual(
-          values = c("#8ec5ff", "#1e3a8a")
+          values = c("#6e03ab", "#0ac219")
         ) +
         scale_y_continuous(
           expand = expansion(mult = c(0, 0.1))
@@ -822,7 +1032,7 @@ server <- function(input, output, session) {
           x = "",
           y = "Percentage of patients (%)",
           fill = ""
-        )) %>% style(hovertemplate = "%{x}<br>%{y:.1f}% of patients<extra>%{fullData.name}</extra>")
+        )
       
     } else if (input$benefit_chart == "By diabetes") {
       
@@ -833,7 +1043,7 @@ server <- function(input, output, session) {
           .groups = "drop"
         )
       
-      ggplotly(ggplot(
+      ggplot(
         benefit_diab,
         aes(x = diabetes, y = percent, fill = group)
       ) +
@@ -849,7 +1059,7 @@ server <- function(input, output, session) {
           vjust = -0.5
         ) +
         scale_fill_manual(
-          values = c("#8ec5ff", "#1e3a8a")
+          values = c("#6e03ab", "#0ac219")
         ) +
         scale_y_continuous(
           expand = expansion(mult = c(0, 0.1))
@@ -864,7 +1074,7 @@ server <- function(input, output, session) {
           x = "",
           y = "Percentage of patients (%)",
           fill = ""
-        )) %>% style(hovertemplate = "%{x}<br>%{y:.1f}% of patients<extra>%{fullData.name}</extra>")
+        )
     }
     
   })
@@ -875,6 +1085,33 @@ server <- function(input, output, session) {
   # ==========================================================
   
   expert_data <- reactive({ dig })
+  
+  output$debug_outcome <- renderTable({
+    
+    dat <- expert_data()
+    
+    data.frame(
+      Variable = c("DEATH", "HOSP", "DWHF"),
+      Data_type = c(
+        class(dat$DEATH)[1],
+        class(dat$HOSP)[1],
+        class(dat$DWHF)[1]
+      ),
+      Non_missing = c(
+        sum(!is.na(dat$DEATH)),
+        sum(!is.na(dat$HOSP)),
+        sum(!is.na(dat$DWHF))
+      ),
+      Event_count = c(
+        sum(dat$DEATH == 1, na.rm = TRUE),
+        sum(dat$HOSP == 1, na.rm = TRUE),
+        sum(dat$DWHF == 1, na.rm = TRUE)
+      )
+    )
+    
+  })
+  
+  
   
   # ----------------------------------------------------------
   # DASHBOARD KPI VALUES
@@ -1322,6 +1559,7 @@ server <- function(input, output, session) {
   output$expert_outcome_plot <- renderPlotly({
     
     dat <- expert_data()
+    
     outcome_vars <- c(
       "Mortality" = "DEATH",
       "Hospitalisation" = "HOSP",
@@ -1330,8 +1568,12 @@ server <- function(input, output, session) {
     
     plot_data <- bind_rows(
       lapply(names(outcome_vars), function(label) {
+        
         variable <- outcome_vars[[label]]
-        d <- dat %>% filter(!is.na(group), !is.na(.data[[variable]]))
+        
+        d <- dat %>%
+          filter(!is.na(group), !is.na(.data[[variable]]))
+        
         d %>%
           group_by(group) %>%
           summarise(
@@ -1341,41 +1583,51 @@ server <- function(input, output, session) {
             .groups = "drop"
           ) %>%
           mutate(Outcome = label)
+        
       })
     )
     
-    plot_data$group <- factor(plot_data$group, levels = c("Placebo", "Digoxin"))
-    plot_data$Outcome <- factor(plot_data$Outcome, levels = names(outcome_vars))
+    plot_data$group <- factor(
+      plot_data$group,
+      levels = c("Placebo", "Digoxin")
+    )
+    
+    plot_data$Outcome <- factor(
+      plot_data$Outcome,
+      levels = names(outcome_vars)
+    )
     
     plot_ly(
       data = plot_data,
-      x = ~group,
+      x = ~Outcome,
       y = ~Percentage,
-      frame = ~Outcome,
       color = ~group,
       type = "bar",
-      colors = c("Placebo" = "#6e03ab", "Digoxin" = "#0b5cbf"),
-      text = ~paste0(round(Percentage, 1), "%<br>", Events, " / ", Total, " patients"),
-      textposition = "outside",
-      hovertemplate = paste(
-        "Treatment: %{x}",
-        "<br>Patients with outcome: %{y:.1f}%",
-        "<br>%{text}",
-        "<extra></extra>"
-      )
+      colors = c(
+        "Placebo" = "#6e03ab",
+        "Digoxin" = "#0b5cbf"
+      ),
+      text = ~paste0(
+        round(Percentage, 1), "%",
+        "<br>",
+        Events, " / ", Total, " patients"
+      ),
+      textposition = "outside"
     ) %>%
       layout(
         title = "Treatment outcomes by group",
-        xaxis = list(title = "Treatment group"),
-        yaxis = list(title = "Patients with outcome (%)", rangemode = "tozero"),
-        barmode = "group",
-        showlegend = FALSE
-      ) %>%
-      animation_opts(frame = 900, transition = 350, redraw = TRUE) %>%
-      animation_slider(currentvalue = list(prefix = "Outcome: ")) %>%
-      animation_button(x = 1, xanchor = "right", y = 0, yanchor = "top")
+        xaxis = list(title = ""),
+        yaxis = list(
+          title = "Patients with outcome (%)",
+          rangemode = "tozero"
+        ),
+        barmode = "group"
+      )
     
   })
+  
+  
+  
   
   # ----------------------------------------------------------
   # 4. STATISTICAL TESTS
@@ -1481,192 +1733,7 @@ server <- function(input, output, session) {
   
   output$expert_pvalue_plot <- renderPlot({
     
-    dat
-    
-    # ==========================================================
-    # OVERVIEW PAGE
-    # ==========================================================
-    
-    output$overview_kpis <- renderUI({
-      dat <- expert_data()
-      
-      get_rate <- function(variable, group_name) {
-        if (!variable %in% names(dat)) return(NA_real_)
-        
-        d <- dat[
-          !is.na(dat[[variable]]) &
-            !is.na(dat$group) &
-            as.character(dat$group) == group_name,
-          ,
-          drop = FALSE
-        ]
-        
-        if (nrow(d) == 0) return(NA_real_)
-        mean(d[[variable]] == 1, na.rm = TRUE) * 100
-      }
-      
-      make_card <- function(title, digoxin, placebo) {
-        div(
-          class = "overview-kpi",
-          div(class = "overview-kpi-title", title),
-          div(
-            class = "overview-kpi-value",
-            if (is.na(digoxin)) "N/A" else paste0(round(digoxin, 1), "%")
-          ),
-          div(
-            class = "overview-kpi-placebo",
-            if (is.na(placebo)) {
-              "Placebo: N/A"
-            } else {
-              paste0("Placebo: ", round(placebo, 1), "%")
-            }
-          )
-        )
-      }
-      
-      div(
-        class = "overview-kpi-row",
-        make_card(
-          "Death or worsening heart failure",
-          get_rate("DWHF", "Digoxin"),
-          get_rate("DWHF", "Placebo")
-        ),
-        make_card(
-          "All-cause death",
-          get_rate("DEATH", "Digoxin"),
-          get_rate("DEATH", "Placebo")
-        ),
-        make_card(
-          "Digoxin toxicity",
-          get_rate("DIG", "Digoxin"),
-          get_rate("DIG", "Placebo")
-        )
-      )
-    })
-    
-    
-    output$overview_baseline <- renderTable({
-      dat <- expert_data()
-      
-      dat %>%
-        group_by(group) %>%
-        summarise(
-          Patients = n(),
-          `Mean age` = round(mean(AGE, na.rm = TRUE), 1),
-          `Female (%)` = round(mean(SEX == 2, na.rm = TRUE) * 100, 1),
-          `Mean BMI` = round(mean(BMI, na.rm = TRUE), 1),
-          .groups = "drop"
-        )
-    }, striped = FALSE, bordered = FALSE)
-    
-    
-    output$overview_outcomes_plot <- renderPlot({
-      dat <- expert_data()
-      
-      outcome_vars <- c(
-        "Death" = "DEATH",
-        "Any admission" = "HOSP",
-        "Death or worsening HF" = "DWHF"
-      )
-      
-      outcome_data <- bind_rows(lapply(names(outcome_vars), function(label) {
-        variable <- unname(outcome_vars[[label]])
-        if (!variable %in% names(dat)) return(NULL)
-        
-        d <- dat[
-          !is.na(dat[[variable]]) & !is.na(dat$group),
-          ,
-          drop = FALSE
-        ]
-        
-        placebo <- d[as.character(d$group) == "Placebo", , drop = FALSE]
-        digoxin <- d[as.character(d$group) == "Digoxin", , drop = FALSE]
-        
-        if (nrow(placebo) == 0 || nrow(digoxin) == 0) return(NULL)
-        
-        p0 <- mean(placebo[[variable]] == 1, na.rm = TRUE)
-        p1 <- mean(digoxin[[variable]] == 1, na.rm = TRUE)
-        
-        data.frame(Outcome = label, Difference = (p1 - p0) * 100)
-      }))
-      
-      validate(need(nrow(outcome_data) > 0, "Outcome variables are not available."))
-      
-      ggplot(outcome_data, aes(x = Difference, y = Outcome)) +
-        geom_vline(
-          xintercept = 0,
-          linetype = "dashed",
-          colour = "#687895"
-        ) +
-        geom_segment(
-          aes(x = 0, xend = Difference, yend = Outcome),
-          colour = "#526783",
-          linewidth = 1.5
-        ) +
-        geom_point(colour = "#35bdf2", size = 4) +
-        theme_minimal() +
-        theme(
-          text = element_text(colour = "#dce5f5"),
-          axis.title = element_blank(),
-          axis.text = element_text(colour = "#aab8d0"),
-          panel.grid = element_blank(),
-          plot.background = element_rect(fill = "#121e38", colour = NA),
-          panel.background = element_rect(fill = "#121e38", colour = NA)
-        ) +
-        labs(x = NULL, y = NULL)
-    })
-    
-    
-    output$overview_safety_plot <- renderPlot({
-      dat <- expert_data()
-      
-      safety_vars <- c(
-        "Digoxin toxicity" = "DIG",
-        "Ventricular arrhythmia" = "VENA",
-        "Heart attack" = "MI"
-      )
-      
-      safety_data <- bind_rows(lapply(names(safety_vars), function(label) {
-        variable <- unname(safety_vars[[label]])
-        if (!variable %in% names(dat)) return(NULL)
-        
-        dat %>%
-          filter(!is.na(.data[[variable]]), !is.na(group)) %>%
-          group_by(group) %>%
-          summarise(
-            Percentage = mean(.data[[variable]] == 1, na.rm = TRUE) * 100,
-            .groups = "drop"
-          ) %>%
-          mutate(Event = label)
-      }))
-      
-      validate(need(
-        nrow(safety_data) > 0,
-        "No matching safety variables were found. Check DIG, VENA and MI in the dataset."
-      ))
-      
-      ggplot(
-        safety_data,
-        aes(x = Percentage, y = Event, fill = group)
-      ) +
-        geom_col(position = position_dodge(width = 0.7), width = 0.55) +
-        scale_fill_manual(
-          values = c("Digoxin" = "#35bdf2", "Placebo" = "#bd82ef")
-        ) +
-        theme_minimal() +
-        theme(
-          text = element_text(colour = "#dce5f5"),
-          axis.text = element_text(colour = "#aab8d0"),
-          axis.title = element_blank(),
-          panel.grid = element_blank(),
-          plot.background = element_rect(fill = "#121e38", colour = NA),
-          panel.background = element_rect(fill = "#121e38", colour = NA),
-          legend.position = "bottom"
-        ) +
-        labs(fill = NULL, x = NULL, y = NULL)
-    })
-    
-    <- expert_data()
+    dat <- expert_data()
     
     # Calculate p-values automatically
     test_results <- data.frame(
