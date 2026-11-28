@@ -66,7 +66,7 @@ Before drawing conclusions from any dataset, it is important to check the qualit
 
 **Overall, Expert mode gives users more ways to explore the DIG trial, compare the two treatment groups, and understand the results using interactive charts and statistical summaries.**
 
-- **Live app:** [Explore the DIG Trial Explorer](https://isla-yao.shinyapps.io/HDS5105-DIG-Trial-Shiny-App/)
+- **Live app:** (https://bcji3b-samiksha-gaikwad.shinyapps.io/HDS5105-DIG-Trial-Shiny-App/)
 
 **Bar charts** show what happened. Placing the two groups side by side makes the difference easy to see at a glance.
 
