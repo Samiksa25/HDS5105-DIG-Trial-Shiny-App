@@ -1,3 +1,4 @@
+
 # ============================================================
 # DIG TRIAL EXPLORER
 # Complete Shiny application
@@ -11,7 +12,7 @@
 
 required_packages <- c(
   "shiny", "shinyWidgets", "bslib", "ggplot2", "dplyr",
-  "tidyr", "bsicons", "plotly", "hrbrthemes"
+  "tidyr", "bsicons", "plotly", "htmlwidgets", "hrbrthemes"
 )
 
 missing_packages <- required_packages[
@@ -71,17 +72,21 @@ dig <- dig |>
 age_min <- floor(min(dig$AGE, na.rm = TRUE))
 age_max <- ceiling(max(dig$AGE, na.rm = TRUE))
 
-# Expert mode colours: restrained, matches the app theme
+# Colours for the Expert charts: coral for placebo, teal for digoxin
 treatment_colours <- c(
-  Placebo = "#a3a3a3",
-  Digoxin = "#1f4e79"
+  Placebo = "#F4845F",
+  Digoxin = "#1FB5A8"
 )
 
-# Standard mode colours (unchanged)
+# Standard mode keeps its original purple and green
 standard_colours <- c(
   Placebo = "#6e03ab",
   Digoxin = "#0ac219"
 )
+
+accent_teal  <- "#7B61FF"
+signif_col   <- "#7B61FF"
+neutral_col  <- "#B8C0CC"
 
 # Helper functions
 safe_percent <- function(x) {
@@ -95,34 +100,158 @@ fmt_pct <- function(x, digits = 1) {
   ifelse(is.finite(x), paste0(round(x, digits), "%"), "Not available")
 }
 
-# Names kept so the rest of the code needs no edits
-dark_plot_theme <- function() {
-  theme_minimal(base_size = 12) +
-    theme(
-      plot.background  = element_rect(fill = "white", colour = NA),
-      panel.background = element_rect(fill = "white", colour = NA),
-      panel.grid.major = element_line(colour = "#e6ebf2"),
-      panel.grid.minor = element_blank(),
-      axis.text  = element_text(colour = "#5f6b7e"),
-      axis.title = element_text(colour = "#3b4a63"),
-      plot.title = element_text(colour = "#1f2d44", face = "bold"),
-      plot.subtitle = element_text(colour = "#5f6b7e"),
-      legend.background = element_rect(fill = "white", colour = NA),
-      legend.text  = element_text(colour = "#3b4a63"),
-      legend.title = element_text(colour = "#3b4a63")
-    )
+
+# --- Animation helpers ---
+# plotly animates by flipping through frames, so these helpers build
+# a data frame with one copy of the data for every frame.
+
+# Bars start fast and slow down near the end, which feels less robotic
+ease_steps <- function(n = 18) {
+  t <- seq_len(n) / n
+  1 - (1 - t)^3
 }
 
-plotly_dark_layout <- function(p) {
+# Copies the data once per frame. The `shown` column climbs from 0 up to the real number.
+grow_data <- function(df, value, n = 18) {
+  e <- ease_steps(n)
+  bind_rows(lapply(seq_len(n), function(i) {
+    out <- df
+    out$step <- i
+    out$shown <- out[[value]] * e[i]
+    out
+  }))
+}
+
+# For line charts: frame 1 has the first point, frame 2 the first two, and so on
+reveal_data <- function(df, order_col) {
+  idx <- sort(unique(df[[order_col]]))
+  bind_rows(lapply(seq_along(idx), function(i) {
+    out <- df[df[[order_col]] <= idx[i], ]
+    out$step <- i
+    out
+  }))
+}
+
+# Shared look for the Expert charts: no background, plain font, light grid
+plotly_layout <- function(p, title = "") {
   p |> layout(
     paper_bgcolor = "rgba(0,0,0,0)",
     plot_bgcolor  = "rgba(0,0,0,0)",
     font = list(color = "#333", family = "Helvetica, Arial, sans-serif"),
-    title = list(text = ""),
-    margin = list(t = 20),
+    title = list(
+      text = title,
+      x = 0.02,
+      xanchor = "left",
+      font = list(size = 15, color = "#1f3a5f")
+    ),
+    margin = list(t = 60),
     xaxis = list(gridcolor = "#ececec", zerolinecolor = "#bbb"),
     yaxis = list(gridcolor = "#ececec", zerolinecolor = "#bbb"),
-    legend = list(font = list(color = "#3b4a63"))
+    legend = list(font = list(color = "#333"))
+  )
+}
+
+# Starts the animation as soon as the chart shows up.
+# Keeps a small Replay button and hides the slider.
+finish_animated <- function(p) {
+  p |>
+    animation_opts(frame = 40, transition = 0, redraw = TRUE) |>
+    animation_slider(hide = TRUE) |>
+    animation_button(
+      x = 1, xanchor = "right",
+      y = 1.04, yanchor = "bottom",
+      label = "Replay"
+    ) |>
+    htmlwidgets::onRender("
+      function(el, x) {
+        setTimeout(function() {
+          if (window.Plotly && el && el.data) {
+            Plotly.animate(el, null, {
+              frame: {duration: 40, redraw: true},
+              transition: {duration: 0},
+              mode: 'immediate'
+            });
+          }
+        }, 200);
+      }
+    ")
+}
+
+# One function for most of the bar charts, so I'm not repeating myself
+animated_bars <- function(df, cat, value,
+                          horizontal = FALSE,
+                          colours = treatment_colours,
+                          cat_title = "", value_title = "", title = "",
+                          label_col = NULL, hover_col = NULL,
+                          value_range = NULL) {
+  
+  df <- as.data.frame(df)
+  df$.cat <- df[[cat]]
+  df$.val <- df[[value]]
+  df$.lab <- if (is.null(label_col)) "" else as.character(df[[label_col]])
+  df$.hover <- if (is.null(hover_col)) {
+    as.character(round(df$.val, 1))
+  } else {
+    as.character(df[[hover_col]])
+  }
+  
+  hi <- suppressWarnings(max(df$.val, na.rm = TRUE))
+  
+  if (is.null(value_range)) {
+    value_range <- c(0, if (is.finite(hi) && hi > 0) hi * 1.2 else 1)
+  }
+  
+  fr <- grow_data(df, ".val")
+  pos <- if (is.null(label_col)) "none" else "outside"
+  
+  if (horizontal) {
+    
+    p <- plot_ly(
+      fr,
+      x = ~shown, y = ~.cat, color = ~group, frame = ~step,
+      type = "bar", orientation = "h", colors = colours,
+      text = ~.lab, textposition = pos, cliponaxis = FALSE,
+      hovertext = ~.hover,
+      hovertemplate = "%{y}<br>%{hovertext}<extra>%{fullData.name}</extra>"
+    ) |>
+      layout(
+        xaxis = list(title = value_title, range = value_range),
+        yaxis = list(title = cat_title)
+      )
+    
+  } else {
+    
+    p <- plot_ly(
+      fr,
+      x = ~.cat, y = ~shown, color = ~group, frame = ~step,
+      type = "bar", colors = colours,
+      text = ~.lab, textposition = pos, cliponaxis = FALSE,
+      hovertext = ~.hover,
+      hovertemplate = "%{x}<br>%{hovertext}<extra>%{fullData.name}</extra>"
+    ) |>
+      layout(
+        xaxis = list(title = cat_title),
+        yaxis = list(title = value_title, range = value_range)
+      )
+    
+  }
+  
+  p |>
+    layout(
+      barmode = "group",
+      legend = list(orientation = "h", y = -0.25)
+    ) |>
+    plotly_layout(title) |>
+    finish_animated()
+  
+}
+
+# A short "what this shows" note that sits right under a chart
+chart_note <- function(...) {
+  div(
+    class = "chart-note",
+    span(class = "chart-note-label", "What this shows: "),
+    ...
   )
 }
 
@@ -192,7 +321,7 @@ ui <- page_navbar(
         border-radius:16px;
       }
 
-      /* ---------- EXPERT MODE: report style with framed charts and tables ---------- */
+      /* ---------- Expert mode: plain report look ---------- */
 
       .expert-dashboard {
         max-width: 1200px;
@@ -255,14 +384,31 @@ ui <- page_navbar(
         line-height: 1.6;
       }
 
-      /* Charts: framed */
-      .dashboard-panel .html-widget,
-      .dashboard-panel .shiny-plot-output {
+      /* Charts sit in a soft frame, with a short note stuck underneath */
+      .dashboard-panel .html-widget {
         box-sizing: border-box;
-        border: 1px solid #b9c3d1;
-        border-radius: 3px;
-        padding: 8px;
+        border: 1px solid #c9d3e0;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        padding: 10px 10px 4px;
         background: #ffffff;
+      }
+
+      .chart-note {
+        border: 1px solid #c9d3e0;
+        border-top: 1px dashed #c9d3e0;
+        border-radius: 0 0 8px 8px;
+        background: #f6f9fc;
+        padding: 9px 14px;
+        margin-bottom: 4px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #4a5568;
+      }
+
+      .chart-note-label {
+        font-weight: 700;
+        color: #1f3a5f;
       }
 
       /* Tables: full grid, tinted header */
@@ -316,7 +462,7 @@ ui <- page_navbar(
         line-height: 1.6;
       }
 
-      /* Filter sidebar (both modes) */
+      /* Filter sidebar (shown in both modes) */
       .bslib-sidebar-layout > .sidebar {
         background: #f7f9fc;
         color: #222;
@@ -550,10 +696,8 @@ ui <- page_navbar(
         h4("Treatment outcomes"),
         p("Observed outcome percentages in the Placebo and Digoxin groups."),
         plotlyOutput("expert_outcome_plot", height = "370px"),
-        div(
-          class = "chart-explanation",
-          "Lower percentages indicate fewer recorded events. These are unadjusted group comparisons."
-        )
+        
+        chart_note("Each pair of bars compares the Placebo and Digoxin groups on one outcome. A shorter bar means fewer patients had that event. These are plain percentages, so a small gap could just be chance.")
       ),
       
       fluidRow(
@@ -610,7 +754,9 @@ ui <- page_navbar(
           div(
             class = "dashboard-panel",
             h4("Age distribution"),
-            plotlyOutput("expert_age_plot", height = "390px")
+            plotlyOutput("expert_age_plot", height = "390px"),
+            
+            chart_note("Placebo patients are on the left and Digoxin patients on the right. If both sides have a similar shape, the two groups were about the same age at the start, which is what we hope to see.")
           )
         ),
         
@@ -619,7 +765,9 @@ ui <- page_navbar(
           div(
             class = "dashboard-panel",
             h4("BMI distribution by age"),
-            plotlyOutput("expert_bmi_plot", height = "390px")
+            plotlyOutput("expert_bmi_plot", height = "390px"),
+            
+            chart_note("Each line follows the average BMI (weight relative to height) as patients get older. Lines that stay close together mean the two groups were similar.")
           )
         )
         
@@ -632,7 +780,9 @@ ui <- page_navbar(
           div(
             class = "dashboard-panel",
             h4("Patient demographic profile"),
-            plotlyOutput("expert_demographic_plot", height = "390px")
+            plotlyOutput("expert_demographic_plot", height = "390px"),
+            
+            chart_note("This shows what share of each group were male, White, had diabetes or had high blood pressure. Bars of similar length mean the groups were well matched.")
           )
         ),
         
@@ -669,7 +819,9 @@ ui <- page_navbar(
       div(
         class = "dashboard-panel",
         h4("Outcome percentages"),
-        plotlyOutput("expert_outcome_detail", height = "390px")
+        plotlyOutput("expert_outcome_detail", height = "390px"),
+        
+        chart_note("Each pair of bars compares the Placebo and Digoxin groups on one outcome. A shorter bar means fewer patients had that event. These are plain percentages, so a small gap could just be chance.")
       ),
       
       div(
@@ -695,7 +847,9 @@ ui <- page_navbar(
           div(
             class = "dashboard-panel",
             h4("P-value comparison"),
-            plotOutput("expert_pvalue_plot", height = "320px")
+            plotlyOutput("expert_pvalue_plot", height = "320px"),
+            
+            chart_note("A p-value shows how likely a gap this big is to be just chance. A bar shorter than the dashed line (0.05) is unlikely to be chance. For age and BMI we want long bars, because that means no real difference between the groups.")
           )
         ),
         
@@ -768,13 +922,17 @@ ui <- page_navbar(
       div(
         class = "dashboard-panel",
         h4("Outcome by age group"),
-        plotlyOutput("expert_subgroup_age", height = "390px")
+        plotlyOutput("expert_subgroup_age", height = "390px"),
+        
+        chart_note("Each cluster is one age group. Inside it, compare the Placebo and Digoxin bars to see how many patients died or got worse heart failure.")
       ),
       
       div(
         class = "dashboard-panel",
         h4("Outcome by diabetes status"),
-        plotlyOutput("expert_subgroup_diabetes", height = "390px")
+        plotlyOutput("expert_subgroup_diabetes", height = "390px"),
+        
+        chart_note("Each cluster is patients with or without diabetes. Inside it, compare the Placebo and Digoxin bars to see how many patients died or got worse heart failure.")
       ),
       
       div(
@@ -804,7 +962,9 @@ ui <- page_navbar(
       div(
         class = "dashboard-panel",
         h4("Recorded clinical outcome comparison"),
-        plotlyOutput("expert_safety_plot", height = "390px")
+        plotlyOutput("expert_safety_plot", height = "390px"),
+        
+        chart_note("The same outcomes as before, shown again as a safety check. If the Digoxin bars were clearly taller than the Placebo bars, that would be a warning sign.")
       ),
       
       fluidRow(
@@ -815,7 +975,9 @@ ui <- page_navbar(
             class = "dashboard-panel",
             h4("Data completeness"),
             h5(textOutput("expert_complete_records")),
-            plotlyOutput("expert_missing_plot", height = "400px")
+            plotlyOutput("expert_missing_plot", height = "400px"),
+            
+            chart_note("Longer bars mean more information is missing for that measure. Short bars mean the data is almost complete.")
           )
         ),
         
@@ -1389,98 +1551,104 @@ server <- function(input, output, session) {
   }, striped = TRUE, bordered = TRUE, spacing = "s")
   
   
-  # EXPERT AGE PLOT
+  # Age pyramid: placebo on the left, digoxin on the right
   output$expert_age_plot <- renderPlotly({
     
     d <- expert_data() |>
       filter(!is.na(AGE), !is.na(group)) |>
       mutate(
         Age_band = cut(
-          AGE,
-          breaks = seq(20, 100, 5),
-          right = FALSE,
-          include.lowest = TRUE
+          AGE, breaks = seq(20, 100, 5),
+          right = FALSE, include.lowest = TRUE
         )
       ) |>
       filter(!is.na(Age_band)) |>
       count(Age_band, group, name = "Patients") |>
       complete(Age_band, group, fill = list(Patients = 0)) |>
-      mutate(
-        Plot_count = ifelse(group == "Placebo", -Patients, Patients)
-      )
+      mutate(Plot_count = ifelse(group == "Placebo", -Patients, Patients))
     
-    p <- plot_ly(
-      d,
-      x = ~Plot_count,
-      y = ~Age_band,
-      color = ~group,
-      type = "bar",
-      orientation = "h",
-      colors = treatment_colours,
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
+    
+    m <- max(d$Patients) * 1.1
+    ticks <- pretty(c(-m, m))
+    
+    plot_ly(
+      grow_data(as.data.frame(d), "Plot_count"),
+      x = ~shown, y = ~Age_band, color = ~group, frame = ~step,
+      type = "bar", orientation = "h", colors = treatment_colours,
       text = ~Patients,
       hovertemplate = paste0(
-        "Age: %{y}<br>",
-        "Patients: %{text}",
-        "<extra>%{fullData.name}</extra>"
+        "Age: %{y}<br>Patients: %{text}<extra>%{fullData.name}</extra>"
       )
     ) |>
       layout(
-        title = "Age distribution by treatment group",
-        xaxis = list(title = "Patients (Placebo shown to the left)"),
-        yaxis = list(title = "Age group", autorange = "reversed"),
         barmode = "overlay",
-        legend = list(orientation = "h", y = -0.2)
-      )
-    
-    plotly_dark_layout(p)
+        xaxis = list(
+          title = "Patients (Placebo to the left)",
+          range = c(-m, m),
+          tickvals = ticks,
+          ticktext = abs(ticks)
+        ),
+        yaxis = list(title = "Age group", autorange = "reversed"),
+        legend = list(orientation = "h", y = -0.25)
+      ) |>
+      plotly_layout() |>
+      finish_animated()
     
   })
   
   
-  # EXPERT BMI PLOT
+  # Average BMI by age band. The lines draw themselves left to right
   output$expert_bmi_plot <- renderPlotly({
     
-    d <- expert_data() |>
+    s <- expert_data() |>
       filter(!is.na(BMI), !is.na(AGE), !is.na(group)) |>
       mutate(
         Age_band = cut(
-          AGE,
-          breaks = seq(20, 100, 10),
-          right = FALSE,
-          include.lowest = TRUE
+          AGE, breaks = seq(20, 100, 10),
+          right = FALSE, include.lowest = TRUE
         )
-      )
-    
-    s <- d |>
+      ) |>
       filter(!is.na(Age_band)) |>
       group_by(Age_band, group) |>
       summarise(Mean_BMI = mean(BMI, na.rm = TRUE), .groups = "drop")
     
-    p <- plot_ly(
-      s,
-      x = ~Age_band,
-      y = ~Mean_BMI,
-      color = ~group,
-      type = "scatter",
-      mode = "lines+markers",
-      colors = treatment_colours,
-      line = list(width = 3),
-      marker = list(size = 8)
+    validate(need(nrow(s) > 0, "No patients match the selected filters."))
+    
+    s$Age_band <- droplevels(s$Age_band)
+    s$idx <- as.integer(s$Age_band)
+    
+    plot_ly(
+      reveal_data(as.data.frame(s), "idx"),
+      x = ~Age_band, y = ~Mean_BMI, color = ~group, frame = ~step,
+      type = "scatter", mode = "lines+markers", colors = treatment_colours,
+      line = list(width = 3), marker = list(size = 9),
+      hovertemplate = paste0(
+        "Age %{x}<br>Mean BMI: %{y:.1f}<extra>%{fullData.name}</extra>"
+      )
     ) |>
       layout(
-        title = "Mean BMI across age groups",
-        xaxis = list(title = "Age group"),
-        yaxis = list(title = "Mean BMI (kg/m²)"),
-        legend = list(orientation = "h", y = -0.2)
-      )
-    
-    plotly_dark_layout(p)
+        xaxis = list(
+          title = "Age group",
+          categoryorder = "array",
+          categoryarray = levels(s$Age_band)
+        ),
+        yaxis = list(
+          title = "Mean BMI (kg/m²)",
+          range = c(min(s$Mean_BMI) - 1, max(s$Mean_BMI) + 1)
+        ),
+        legend = list(orientation = "h", y = -0.25)
+      ) |>
+      plotly_layout() |>
+      finish_animated()
     
   })
   
   
-  # EXPERT DEMOGRAPHIC PLOT
+  # Share of each group by sex, race, diabetes and hypertension
   output$expert_demographic_plot <- renderPlotly({
+    
+    validate(need(nrow(expert_data()) > 0, "No patients match the selected filters."))
     
     s <- expert_data() |>
       group_by(group) |>
@@ -1491,34 +1659,17 @@ server <- function(input, output, session) {
         Hypertension = mean(HYPERTEN == 1, na.rm = TRUE) * 100,
         .groups = "drop"
       ) |>
-      pivot_longer(
-        -group,
-        names_to = "Characteristic",
-        values_to = "Percentage"
-      )
+      pivot_longer(-group, names_to = "Characteristic", values_to = "Percentage")
     
-    p <- plot_ly(
-      s,
-      x = ~Percentage,
-      y = ~Characteristic,
-      color = ~group,
-      type = "bar",
-      orientation = "h",
-      colors = treatment_colours,
-      text = ~paste0(round(Percentage, 1), "%"),
-      hovertemplate = paste0(
-        "%{y}: %{text}",
-        "<extra>%{fullData.name}</extra>"
-      )
-    ) |>
-      layout(
-        barmode = "group",
-        xaxis = list(title = "Patients (%)", range = c(0, 100)),
-        yaxis = list(title = ""),
-        legend = list(orientation = "h", y = -0.2)
-      )
+    s$lab <- paste0(round(s$Percentage, 1), "%")
     
-    plotly_dark_layout(p)
+    animated_bars(
+      s, "Characteristic", "Percentage",
+      horizontal = TRUE,
+      value_title = "Patients (%)",
+      label_col = "lab",
+      value_range = c(0, 110)
+    )
     
   })
   
@@ -1685,15 +1836,10 @@ server <- function(input, output, session) {
     validate(need(nrow(d) > 0, "No patients match the selected filters."))
     
     s <- bind_rows(
-      
       lapply(
-        
         names(outcome_variables),
-        
         function(label) {
-          
           v <- outcome_variables[[label]]
-          
           d |>
             filter(!is.na(group), !is.na(.data[[v]])) |>
             group_by(group) |>
@@ -1704,40 +1850,20 @@ server <- function(input, output, session) {
               .groups = "drop"
             ) |>
             mutate(Outcome = label)
-          
         }
-        
       )
-      
     )
     
-    p <- plot_ly(
-      s,
-      x = ~Outcome,
-      y = ~Percentage,
-      color = ~group,
-      type = "bar",
-      colors = treatment_colours,
-      text = ~paste0(round(Percentage, 1), "% (", Events, "/", Total, ")"),
-      hovertemplate = paste0(
-        "Outcome: %{x}<br>",
-        "Patients: %{text}<br>",
-        "Percentage: %{y:.1f}%",
-        "<extra>%{fullData.name}</extra>"
-      )
-    ) |>
-      layout(
-        title = "Recorded outcomes by treatment group",
-        xaxis = list(title = ""),
-        yaxis = list(
-          title = "Patients with outcome (%)",
-          rangemode = "tozero"
-        ),
-        barmode = "group",
-        legend = list(orientation = "h", y = -0.2)
-      )
+    s$lab <- paste0(round(s$Percentage, 1), "%")
+    s$hov <- paste0(
+      round(s$Percentage, 1), "% (", s$Events, "/", s$Total, " patients)"
+    )
     
-    plotly_dark_layout(p)
+    animated_bars(
+      s, "Outcome", "Percentage",
+      value_title = "Patients with outcome (%)",
+      label_col = "lab", hover_col = "hov"
+    )
     
   }
   
@@ -1842,34 +1968,29 @@ server <- function(input, output, session) {
   
   
   # P-VALUE PLOT
-  output$expert_pvalue_plot <- renderPlot({
+  output$expert_pvalue_plot <- renderPlotly({
     
     d <- expert_data()
     
     validate(need(nrow(d) > 0, "No patients match the selected filters."))
     
     pvals <- c(
-      
       "Mortality" = tryCatch(
         chisq.test(table(d$group, d$DEATH))$p.value,
         error = function(e) NA_real_
       ),
-      
       "Hospitalisation" = tryCatch(
         chisq.test(table(d$group, d$HOSP))$p.value,
         error = function(e) NA_real_
       ),
-      
       "Age difference" = tryCatch(
         t.test(AGE ~ group, data = d)$p.value,
         error = function(e) NA_real_
       ),
-      
       "BMI difference" = tryCatch(
         t.test(BMI ~ group, data = d)$p.value,
         error = function(e) NA_real_
       )
-      
     )
     
     z <- data.frame(
@@ -1877,41 +1998,42 @@ server <- function(input, output, session) {
       P_value = as.numeric(pvals)
     ) |>
       filter(is.finite(P_value)) |>
+      arrange(P_value) |>
       mutate(
-        Significance = ifelse(P_value < .05, "p < 0.05", "p ≥ 0.05")
+        Significance = ifelse(P_value < .05, "p < 0.05", "p ≥ 0.05"),
+        Label = format(signif(P_value, 3), scientific = FALSE)
       )
     
     validate(
       need(nrow(z) > 0, "No valid statistical tests could be calculated.")
     )
     
-    ggplot(
-      z,
-      aes(P_value, reorder(Test, P_value), colour = Significance)
-    ) +
-      geom_vline(
-        xintercept = .05,
-        linetype = "dashed",
-        colour = "#c0392b"
-      ) +
-      geom_segment(
-        aes(x = 0, xend = P_value, yend = reorder(Test, P_value)),
-        colour = "#c5cedb"
-      ) +
-      geom_point(size = 4) +
-      scale_colour_manual(
-        values = c("p < 0.05" = "#1f4e79", "p ≥ 0.05" = "#a3a3a3")
-      ) +
-      scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, .2)) +
-      labs(
-        title = "Statistical evidence",
-        subtitle = "Dashed line: p = 0.05",
-        x = "P-value",
-        y = NULL,
-        colour = NULL
-      ) +
-      dark_plot_theme() +
-      theme(legend.position = "bottom")
+    z$Test <- factor(z$Test, levels = z$Test)
+    
+    plot_ly(
+      grow_data(z, "P_value"),
+      x = ~shown, y = ~Test, color = ~Significance, frame = ~step,
+      type = "bar", orientation = "h",
+      colors = c("p < 0.05" = signif_col, "p ≥ 0.05" = neutral_col),
+      text = ~Label,
+      hovertemplate = "%{y}<br>p = %{text}<extra></extra>"
+    ) |>
+      layout(
+        xaxis = list(title = "P-value", range = c(0, 1)),
+        yaxis = list(title = "", autorange = "reversed"),
+        shapes = list(list(
+          type = "line", x0 = .05, x1 = .05, y0 = 0, y1 = 1, yref = "paper",
+          line = list(color = "#555", dash = "dash", width = 1.5)
+        )),
+        annotations = list(list(
+          x = .05, y = 1, yref = "paper", text = "p = 0.05",
+          showarrow = FALSE, xanchor = "left", yanchor = "bottom",
+          font = list(size = 11, color = "#555")
+        )),
+        legend = list(orientation = "h", y = -0.3)
+      ) |>
+      plotly_layout() |>
+      finish_animated()
     
   })
   
@@ -1940,30 +2062,17 @@ server <- function(input, output, session) {
     
     names(s)[1] <- "Subgroup"
     
-    p <- plot_ly(
-      s,
-      x = ~Subgroup,
-      y = ~Percentage,
-      color = ~group,
-      type = "bar",
-      colors = treatment_colours,
-      text = ~paste0(round(Percentage, 1), "% (", Events, "/", Patients, ")"),
-      hovertemplate = paste0(
-        x_title, ": %{x}<br>",
-        "Outcome: %{text}<br>",
-        "Rate: %{y:.1f}%",
-        "<extra>%{fullData.name}</extra>"
-      )
-    ) |>
-      layout(
-        title = title,
-        xaxis = list(title = x_title),
-        yaxis = list(title = "Patients with outcome (%)"),
-        barmode = "group",
-        legend = list(orientation = "h", y = -0.2)
-      )
+    s$lab <- paste0(round(s$Percentage, 1), "%")
+    s$hov <- paste0(
+      round(s$Percentage, 1), "% (", s$Events, "/", s$Patients, " patients)"
+    )
     
-    plotly_dark_layout(p)
+    animated_bars(
+      s, "Subgroup", "Percentage",
+      cat_title = x_title,
+      value_title = "Patients with outcome (%)",
+      label_col = "lab", hover_col = "hov"
+    )
     
   }
   
@@ -2054,43 +2163,40 @@ server <- function(input, output, session) {
     
     if (!nrow(s)) {
       
-      p <- plot_ly() |>
-        layout(
-          title = "No missing values found",
-          paper_bgcolor = "rgba(0,0,0,0)",
-          plot_bgcolor = "rgba(0,0,0,0)",
-          font = list(color = "#3b4a63")
-        )
-      
-      return(p)
+      return(
+        plot_ly() |>
+          layout(
+            title = "No missing values found",
+            paper_bgcolor = "rgba(0,0,0,0)",
+            plot_bgcolor = "rgba(0,0,0,0)",
+            font = list(color = "#333")
+          )
+      )
       
     }
     
     s$Variable <- factor(s$Variable, levels = s$Variable)
+    s$Label <- paste0(round(s$Missing_Percentage, 1), "%")
     
-    p <- plot_ly(
-      s,
-      x = ~Missing_Percentage,
-      y = ~Variable,
-      type = "bar",
-      orientation = "h",
-      marker = list(color = "#1f4e79"),
-      text = ~paste0(round(Missing_Percentage, 1), "%"),
-      hovertemplate = paste0(
-        "Variable: %{y}<br>",
-        "Missing: %{x:.2f}%",
-        "<extra></extra>"
-      )
+    plot_ly(
+      grow_data(s, "Missing_Percentage"),
+      x = ~shown, y = ~Variable, frame = ~step,
+      type = "bar", orientation = "h",
+      marker = list(color = accent_teal),
+      text = ~Label,
+      hovertemplate = "%{y}<br>Missing: %{text}<extra></extra>"
     ) |>
       layout(
-        title = "Missing values by variable",
-        xaxis = list(title = "Missing values (%)"),
-        yaxis = list(title = "Variable"),
+        xaxis = list(
+          title = "Missing values (%)",
+          range = c(0, max(s$Missing_Percentage) * 1.15)
+        ),
+        yaxis = list(title = ""),
         showlegend = FALSE,
         margin = list(l = 110, r = 35)
-      )
-    
-    plotly_dark_layout(p)
+      ) |>
+      plotly_layout() |>
+      finish_animated()
     
   })
   
