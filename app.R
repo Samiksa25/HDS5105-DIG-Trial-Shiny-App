@@ -192,7 +192,7 @@ ui <- page_navbar(
         border-radius:16px;
       }
 
-      /* ---------- EXPERT MODE: plain report style ---------- */
+      /* ---------- EXPERT MODE: report style with framed charts and tables ---------- */
 
       .expert-dashboard {
         max-width: 1200px;
@@ -200,70 +200,42 @@ ui <- page_navbar(
         padding: 22px 28px 40px;
         background: #ffffff;
         color: #222;
+        border: 1px solid #dbe1ea;
+        border-top: 4px solid #1f4e79;
       }
 
       .dashboard-header {
-        margin-bottom: 20px;
+        margin-bottom: 22px;
         padding-bottom: 10px;
-        border-bottom: 2px solid #222;
+        border-bottom: 1px solid #c9d1dc;
       }
 
       .dashboard-header h2 {
         font-family: Georgia, 'Times New Roman', serif;
-        font-size: 26px;
+        font-size: 27px;
         font-weight: 700;
-        color: #222;
+        color: #1f3a5f;
         margin: 0 0 4px;
       }
 
       .dashboard-header p {
-        color: #666;
+        color: #5c6675;
         font-size: 14px;
         margin: 0;
       }
 
-      /* Key figures: plain numbers in a row */
-      .dashboard-kpi {
-        padding: 0 18px;
-        margin-bottom: 22px;
-        border-left: 1px solid #ccc;
-      }
-
-      .row > div:first-child > .dashboard-kpi {
-        border-left: none;
-        padding-left: 0;
-      }
-
-      .dashboard-kpi h6 {
-        color: #666;
-        font-size: 13px;
-        font-weight: 400;
-        margin: 0 0 2px;
-      }
-
-      .dashboard-kpi h3 {
-        font-family: Georgia, 'Times New Roman', serif;
-        color: #222;
-        font-size: 28px;
-        font-weight: 700;
-        margin: 0;
-      }
-
-      /* Sections: separated by a thin rule, no boxes */
+      /* Sections */
       .dashboard-panel {
         background: transparent;
         border: none;
-        border-top: 1px solid #d5d8de;
-        border-radius: 0;
-        box-shadow: none;
-        padding: 16px 0 8px;
-        margin-bottom: 18px;
+        padding: 6px 0 4px;
+        margin-bottom: 26px;
         overflow-x: auto;
       }
 
       .dashboard-panel h4 {
         font-family: Georgia, 'Times New Roman', serif;
-        color: #222;
+        color: #1f3a5f;
         font-size: 18px;
         font-weight: 700;
         margin: 0 0 10px;
@@ -278,52 +250,77 @@ ui <- page_navbar(
 
       .dashboard-panel p,
       .small-note {
-        color: #666;
+        color: #5c6675;
         font-size: 13px;
         line-height: 1.6;
       }
 
-      /* Tables: horizontal rules only */
+      /* Charts: framed */
+      .dashboard-panel .html-widget,
+      .dashboard-panel .shiny-plot-output {
+        box-sizing: border-box;
+        border: 1px solid #b9c3d1;
+        border-radius: 3px;
+        padding: 8px;
+        background: #ffffff;
+      }
+
+      /* Tables: full grid, tinted header */
       .dashboard-panel table {
         width: 100%;
         font-size: 13px;
       }
 
       .dashboard-panel .table {
-        --bs-table-bg: transparent;
+        --bs-table-bg: #ffffff;
         --bs-table-color: #222;
-        --bs-table-striped-bg: transparent;
-        --bs-table-bg-type: transparent;
+        --bs-table-striped-bg: #f4f7fb;
+        --bs-table-striped-color: #222;
         margin-bottom: 0;
+        border: 1px solid #b9c3d1;
       }
 
       .dashboard-panel .table > :not(caption) > * > * {
-        border-width: 0 0 1px 0;
-        border-color: #e3e5e9;
-        background: transparent;
+        border: 1px solid #d3dae4;
+        padding: 7px 10px;
       }
 
       .dashboard-panel .table > thead > tr > th {
-        border-bottom: 2px solid #444;
-        color: #222;
+        background: #e6edf6;
+        color: #1f3a5f;
         font-weight: 600;
+        border-bottom: 2px solid #1f4e79;
       }
 
-      /* Notes: small grey text, no box */
+      /* Key figures table */
+      .kpi-table td {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: #1f3a5f;
+        text-align: center;
+        padding: 14px 10px !important;
+      }
+
+      .kpi-table th {
+        text-align: center;
+      }
+
+      /* Notes */
       .chart-explanation {
-        margin-top: 8px;
+        margin-top: 10px;
         padding: 0;
-        color: #666;
+        color: #5c6675;
         font-size: 12.5px;
         font-style: italic;
         line-height: 1.6;
       }
 
-      /* Filter sidebar */
+      /* Filter sidebar (both modes) */
       .bslib-sidebar-layout > .sidebar {
-        background: #fafafa;
+        background: #f7f9fc;
         color: #222;
-        border-right: 1px solid #ddd;
+        border-right: 1px solid #d3dae4;
       }
 
       .bslib-sidebar-layout > .sidebar .shiny-input-container {
@@ -332,14 +329,16 @@ ui <- page_navbar(
 
       .filter-heading {
         font-family: Georgia, 'Times New Roman', serif;
-        color: #222;
+        color: #1f3a5f;
         font-weight: 700;
-        font-size: 17px;
+        font-size: 18px;
         margin-bottom: 6px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #1f4e79;
       }
 
       .filter-description {
-        color: #666;
+        color: #5c6675;
         font-size: 13px;
         line-height: 1.5;
         margin-bottom: 16px;
@@ -522,32 +521,28 @@ ui <- page_navbar(
         p("An overview of trial participants, treatment outcomes and data quality.")
       ),
       
-      fluidRow(
-        
-        lapply(
-          
-          list(
-            c("people", "Total patients", "kpi_patients"),
-            c("hospital", "Hospitalisations", "kpi_hospitalisations"),
-            c("heart-pulse", "Overall mortality", "kpi_mortality"),
-            c("clipboard-check", "Complete records", "kpi_complete")
-          ),
-          
-          function(x) {
-            
-            column(
-              3,
-              div(
-                class = "dashboard-kpi",
-                h6(x[2]),
-                h3(textOutput(x[3], inline = TRUE))
-              )
+      div(
+        class = "dashboard-panel",
+        h4("Key figures"),
+        tags$table(
+          class = "table table-bordered kpi-table",
+          tags$thead(
+            tags$tr(
+              tags$th("Total patients"),
+              tags$th("Hospitalisations"),
+              tags$th("Overall mortality"),
+              tags$th("Complete records")
             )
-            
-          }
-          
+          ),
+          tags$tbody(
+            tags$tr(
+              tags$td(textOutput("kpi_patients", inline = TRUE)),
+              tags$td(textOutput("kpi_hospitalisations", inline = TRUE)),
+              tags$td(textOutput("kpi_mortality", inline = TRUE)),
+              tags$td(textOutput("kpi_complete", inline = TRUE))
+            )
+          )
         )
-        
       ),
       
       div(
@@ -856,68 +851,82 @@ ui <- page_navbar(
   ),
   
   
-  # EXPERT-ONLY FILTER SIDEBAR
+  # FILTER SIDEBAR (Standard and Expert)
   sidebar = sidebar(
     
     id = "expert_filters",
     
-    title = "Expert Filters",
-    
     width = 270,
     
-    open = "closed",
+    open = "desktop",
+    
+    div(class = "filter-heading", "Filter patients"),
     
     conditionalPanel(
-      
       condition = "input.expert_mode === true",
-      
-      div(class = "filter-heading", "Filter patients"),
-      
       div(
         class = "filter-description",
         "Use these filters to refine the Expert dashboard analyses."
-      ),
-      
-      checkboxGroupInput(
-        "sex",
-        "Sex",
-        choices = c("Male" = "1", "Female" = "2"),
-        selected = c("1", "2")
-      ),
-      
-      hr(),
-      
-      checkboxGroupInput(
-        "race",
-        "Race",
-        choices = c("White" = "1", "Non-white" = "2"),
-        selected = c("1", "2")
-      ),
-      
-      hr(),
-      
-      sliderInput(
-        "age",
-        "Age range",
-        min = age_min,
-        max = age_max,
-        value = c(age_min, age_max)
-      ),
-      
-      actionButton(
-        "reset_filters",
-        "Reset filters",
-        class = "btn-outline-secondary btn-sm",
-        width = "100%"
-      ),
-      
-      hr(),
-      
+      )
+    ),
+    
+    conditionalPanel(
+      condition = "input.expert_mode !== true",
+      div(
+        class = "filter-description",
+        "Use these filters to refine the charts."
+      )
+    ),
+    
+    checkboxGroupInput(
+      "sex",
+      "Sex",
+      choices = c("Male" = "1", "Female" = "2"),
+      selected = c("1", "2")
+    ),
+    
+    hr(),
+    
+    checkboxGroupInput(
+      "race",
+      "Race",
+      choices = c("White" = "1", "Non-white" = "2"),
+      selected = c("1", "2")
+    ),
+    
+    hr(),
+    
+    sliderInput(
+      "age",
+      "Age range",
+      min = age_min,
+      max = age_max,
+      value = c(age_min, age_max)
+    ),
+    
+    actionButton(
+      "reset_filters",
+      "Reset filters",
+      class = "btn-outline-secondary btn-sm",
+      width = "100%"
+    ),
+    
+    hr(),
+    
+    conditionalPanel(
+      condition = "input.expert_mode === true",
       p(
         "All six Expert dashboard sections respond to these filters.",
         class = "filter-description"
       )
-      
+    ),
+    
+    conditionalPanel(
+      condition = "input.expert_mode !== true",
+      p(
+        "These filters apply to every chart on the Patients, Did it help? and Who benefited? pages.",
+        class = "filter-description"
+      )
     )
     
   ),
@@ -974,12 +983,6 @@ server <- function(input, output, session) {
       selected = if (expert) "Expert Overview" else "Overview"
     )
     
-    # Show sidebar only in Expert mode
-    bslib::toggle_sidebar(
-      id = "expert_filters",
-      open = expert,
-      session = session
-    )
     
   }
   
@@ -1005,12 +1008,13 @@ server <- function(input, output, session) {
   # STANDARD MODE DATA (always the complete dataset)
   # ----------------------------------------------------------
   
+  # Standard mode now shares the sidebar filters with Expert mode
   standard_data <- reactive({
-    dig
+    expert_data()
   })
   
   output$standard_total <- renderText({
-    format(nrow(standard_data()), big.mark = ",")
+    format(nrow(dig), big.mark = ",")
   })
   
   
@@ -1067,6 +1071,8 @@ server <- function(input, output, session) {
   output$age_plot <- renderPlot({
     
     d <- standard_data()
+    
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
     
     req(input$patient_chart)
     
@@ -1178,6 +1184,8 @@ server <- function(input, output, session) {
     
     d <- standard_data()
     
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
+    
     req(input$effect_chart)
     
     if (input$effect_chart == "Over time") {
@@ -1242,6 +1250,8 @@ server <- function(input, output, session) {
   output$benefit_plot <- renderPlot({
     
     d <- standard_data()
+    
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
     
     req(input$benefit_chart)
     
