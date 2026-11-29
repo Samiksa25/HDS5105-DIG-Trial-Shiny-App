@@ -807,7 +807,7 @@ ui <- page_navbar(
   # NAVIGATION BAR SETTINGS
   # ----------------------------------------------------------
   
-  title = tagList(bs_icon("heart-pulse", style = "color: #2a9ee6;"), " DIG Trial explorer"),
+  title = tagList(bs_icon("heart-pulse", style = "color: #2a9ee6;"), " DIG Trial"),
   id = "main_nav",
   
   theme = bs_theme(
@@ -826,7 +826,7 @@ ui <- page_navbar(
 
     .navbar-brand {
     font-weight: 800; color: #0f2546 !important;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px; font-size: 1.5rem;
     }
 
     .navbar-collapse {
@@ -836,7 +836,7 @@ ui <- page_navbar(
     .navbar-nav {
       flex-grow: 0;
       margin: 0 auto;
-      background: white; border: 1px solid #e2edf8; box-shadow: 0 6px 20px rgba(22, 103, 208, .08);
+      background: white; border: 1px solid #b9d4f2; box-shadow: 0 12px 32px rgba(22, 103, 208, .18);
       border-radius: 999px;
       padding: 10px 12px;
       gap: 16px;
