@@ -312,7 +312,7 @@ ui <- page_navbar(
                    span("↓", style = "font-size: 2.2em; font-weight: 700;"),
                    span(span("8", class = "badge-num"), HTML("percentage<br>points")))
             ),
-            showcase = bs_icon("hospital", style = "color: #0b5cbf;")
+            showcase = bs_icon("hospital", style = "color: #1667d0;")
           ),
           
           value_box(height = "130px",
@@ -321,7 +321,7 @@ ui <- page_navbar(
                     showcase_layout = showcase_left_center(width = 0.2),
             title = "Lower risk of hospital stay",
             value = span("23% "),
-            showcase = bs_icon("heart-pulse", style = "color: #0b5cbf;")
+            showcase = bs_icon("heart-pulse", style = "color: #1667d0;")
           )  
         )
       )
@@ -395,7 +395,7 @@ ui <- page_navbar(
   nav_item(
     div(
       style = "position: absolute; right: 40px; top: 50%;
-      transform: translateY(-50%); margin-top: 8px;",
+      transform: translateY(-50%); margin-top: 10px;",
       radioGroupButtons(inputId = "mode", choices = c("Basic", "Expert"), 
                         selected = "Basic")
       )
@@ -406,8 +406,58 @@ ui <- page_navbar(
   # EXPERT DASHBOARD
   # ==========================================================
   
-  # EXPERT OVERVIEW
   nav_panel(
+    "Expert",
+    layout_sidebar(
+      border = FALSE,
+      border_radius = FALSE,
+      padding = 0,
+      gap = 0,
+      class = "ex-layout",
+      sidebar = sidebar(
+        id = "expert_side",
+        width = 190,
+        open = "always",
+        div(class = "ex-head", bs_icon("heart-pulse"), "Expert"),
+        radioGroupButtons(
+          inputId = "expert_section",
+          choiceNames = list(
+            tagList(bs_icon("grid"), "Overview"),
+            tagList(bs_icon("people"), "Baseline"),
+            tagList(bs_icon("bar-chart"), "Outcomes"),
+            tagList(bs_icon("clock-history"), "Survival"),
+            tagList(bs_icon("diagram-3"), "Subgroups"),
+            tagList(bs_icon("shield-check"), "Safety")
+          ),
+          choiceValues = c("Expert Overview", "Baseline", "Outcomes",
+                           "Survival", "Subgroups", "Safety"),
+          selected = "Expert Overview",
+          direction = "vertical"
+        ),
+        accordion(
+          id = "ex_acc",
+          open = FALSE,
+          accordion_panel(
+            title = "Filters", value = "ex_filters", icon = bs_icon("funnel"),
+            checkboxGroupInput("ex_sex", "Sex",
+                               choices = c("Male" = 1, "Female" = 2), selected = c(1, 2)),
+            checkboxGroupInput("ex_race", "Race",
+                               choices = c("White" = 1, "Non-white" = 2), selected = c(1, 2)),
+            sliderInput("ex_age", "Age", min = 21, max = 90, value = c(21, 90)),
+            actionLink("ex_reset", tagList(bs_icon("arrow-counterclockwise"), " Reset"))
+          )
+        )
+      ),
+      div(
+        class = "ex-mode",
+        radioGroupButtons(inputId = "mode2", choices = c("Basic", "Expert"),
+                          selected = "Expert")
+      ),
+      navset_hidden(
+        id = "expert_pages",
+  
+  # EXPERT OVERVIEW
+  nav_panel_hidden(
     
     "Expert Overview",
     
@@ -481,7 +531,7 @@ ui <- page_navbar(
   
   
   # BASELINE
-  nav_panel(
+  nav_panel_hidden(
     
     "Baseline",
     
@@ -556,7 +606,7 @@ ui <- page_navbar(
   
   
   # OUTCOMES
-  nav_panel(
+  nav_panel_hidden(
     
     "Outcomes",
     
@@ -623,7 +673,7 @@ ui <- page_navbar(
   
   
   # SURVIVAL
-  nav_panel(
+  nav_panel_hidden(
     
     "Survival",
     
@@ -659,7 +709,7 @@ ui <- page_navbar(
   
   
   # SUBGROUPS
-  nav_panel(
+  nav_panel_hidden(
     
     "Subgroups",
     
@@ -699,7 +749,7 @@ ui <- page_navbar(
   
   
   # SAFETY
-  nav_panel(
+  nav_panel_hidden(
     
     "Safety",
     
@@ -747,21 +797,24 @@ ui <- page_navbar(
       
     )
     
-  ),
+  )
+)
+)
+),
     
   
   # ----------------------------------------------------------
   # NAVIGATION BAR SETTINGS
   # ----------------------------------------------------------
   
-  title = tagList(bs_icon("heart-pulse", style = "color: #0b5cbf;"), " DIG Trial explorer"),
+  title = tagList(bs_icon("heart-pulse", style = "color: #2a9ee6;"), " DIG Trial explorer"),
   id = "main_nav",
   
   theme = bs_theme(
     version = 5,
     bootswatch = "minty",
-    primary = "#315c9b",
-    bg = "#f4f7fb",
+    primary = "#1667d0",
+    bg = "#ffffff",
     fg = "#253247"
   ),
   
@@ -772,7 +825,7 @@ ui <- page_navbar(
   header = tagList(useShinyjs(), tags$style("
 
     .navbar-brand {
-      font-weight: 800;
+    font-weight: 800; color: #0f2546 !important;
       letter-spacing: 0.5px;
     }
 
@@ -783,22 +836,23 @@ ui <- page_navbar(
     .navbar-nav {
       flex-grow: 0;
       margin: 0 auto;
-      background: white;
+      background: white; border: 1px solid #e2edf8; box-shadow: 0 6px 20px rgba(22, 103, 208, .08);
       border-radius: 999px;
-      padding: 6px;
+      padding: 10px 12px;
       gap: 16px;
     }
 
     .navbar-nav .nav-link {
       border-radius: 999px;
-      padding: 10px 28px !important;
-      color: #0b5cbf !important;
+      padding: 13px 30px !important;
+      color: #2a4a75 !important;
     }
 
     .navbar-nav .nav-link.active {
-      background: #0b5cbf;
+      background: #1667d0;
       color: white !important;
     }
+    .navbar-nav .nav-link:focus { box-shadow: none !important; outline: none; }
 
     .overview-wrap {
       max-width: 1100px;
@@ -806,65 +860,64 @@ ui <- page_navbar(
       padding: 0 24px 24px;
     }
     .hero-pill {
-      display: inline-block; background: #dbe7fb; color: #0b5cbf;
+      display: inline-block; background: #e2f1fc; color: #1667d0;
       font-weight: 600; font-size: 15px; padding: 6px 18px;
       border-radius: 999px; margin-bottom: 18px;
     }
     .hero-title {
-      font-weight: 800; font-size: 3rem; color: #10204a;
+      font-weight: 800; font-size: 3rem; color: #0f2546;
       letter-spacing: -0.5px; margin-bottom: 14px;
     }
     .hero-accent {
       position: relative; font-style: italic; padding-right: 6px;
-      background: linear-gradient(90deg, #1d5fd6, #4a8af0);
+      background: linear-gradient(90deg, #1667d0, #2a9ee6);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .hero-accent::after {
       content: ''; position: absolute; left: 10%; right: -15%; bottom: -6px;
       height: 4px; border-radius: 50%;
-      background: linear-gradient(90deg, transparent, rgba(74, 138, 240, .55), transparent);
+      background: linear-gradient(90deg, transparent, rgba(42, 158, 230, .55), transparent);
     }
-    .hero-sub { color: #1e2a44; font-size: 20px; margin: 0; }
+    .hero-sub {color: #43597a; font-size: 20px; margin: 0; }
 
       body {
-      background:
-        radial-gradient(circle at 10% 90%, rgba(11, 92, 191, .12), transparent 40%),
-        radial-gradient(circle at 90% 10%, rgba(11, 92, 191, .10), transparent 35%),
-        #f4f7fb;
-      background-attachment: fixed;
-      color: #253247;
+        background:
+        linear-gradient(180deg, #eef6fd 0%, #ffffff 480px) no-repeat,
+        #ffffff;
+        color: #253247;
     }
     .badge-down {
       display: inline-flex; align-items: center; gap: 10px;
       white-space: normal; text-align: left; line-height: 1.1;
-      background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #15803d;
+      background: #e2f1fc; color: #0e6db0;
       border-radius: 18px; padding: 10px 16px;
       font-size: 0.3em; font-weight: 600;
-      box-shadow: 0 4px 14px rgba(21, 128, 61, .15);
+      box-shadow: 0 4px 14px rgba(14, 109, 176, .12);
     }
     .badge-num { display: block; font-size: 2em; font-weight: 800; }
     .vb-deco {
       position: absolute; right: 20px; bottom: -28px;
-      font-size: 150px; line-height: 1; color: #0b5cbf; opacity: .18;
+      font-size: 150px; line-height: 1; color: #1667d0; opacity: .18;
       pointer-events: none;
     }
        .vb-wave {
       background:
-        url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 130%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M90 130 C170 120 210 70 290 62 S370 35 400 28 L400 130 Z%22 fill=%22rgba(59,130,246,0.12)%22/%3E%3Cpath d=%22M170 130 C240 122 280 92 330 88 S385 72 400 70 L400 130 Z%22 fill=%22rgba(59,130,246,0.20)%22/%3E%3C/svg%3E')
+        url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 130%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M90 130 C170 120 210 70 290 62 S370 35 400 28 L400 130 Z%22 fill=%22rgba(42,158,230,0.12)%22/%3E%3Cpath d=%22M170 130 C240 122 280 92 330 88 S385 72 400 70 L400 130 Z%22 fill=%22rgba(42,158,230,0.20)%22/%3E%3C/svg%3E')
           no-repeat right bottom / 100% 100%,
         white !important;
        }
     
     .bslib-value-box {
       border-radius: 20px !important; overflow: hidden;
-      box-shadow: 0 8px 24px rgba(30, 55, 90, .08);
+      box-shadow: 0 8px 24px rgba(22, 103, 208, .08);
+      border: 1px solid #e4edf6 !important; background-color: #ffffff !important;
     }
-    .bslib-value-box .value-box-showcase { color: #0b5cbf; }
+    .bslib-value-box .value-box-showcase { color: #1667d0; }
     .bslib-value-box .value-box-showcase .bi { width: 60px; height: 60px; }
     .bslib-value-box .value-box-value {
       font-size: 2.8rem !important;
       font-weight: 800;
-      color: #1e2a44;
+      color: #0f2546;
       line-height: 1.1;
     }
     .badge-right {
@@ -875,13 +928,13 @@ ui <- page_navbar(
       background:
         url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 140%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 140 L0 90 C60 60 120 110 190 85 S270 50 300 60 L300 140 Z%22 fill=%22rgba(59,130,246,0.10)%22/%3E%3Cpath d=%22M0 140 L0 115 C70 95 140 130 210 108 S280 90 300 95 L300 140 Z%22 fill=%22rgba(59,130,246,0.16)%22/%3E%3C/svg%3E')
           no-repeat left bottom / 100% 140px,
-        linear-gradient(180deg, #f8fbff 0%, #eaf2fd 100%) !important;
+        linear-gradient(180deg, #f7fbff 0%, #e2f1fc 100%) !important;
       border-right: none !important;
     }
     #filters .sidebar-content { background: transparent !important; position: relative; }
     .sidebar-heart {
       position: absolute; right: -20px; bottom: 10px; z-index: 0;
-      font-size: 180px; line-height: 1; color: #0b5cbf; opacity: .08;
+      font-size: 180px; line-height: 1; color: #1667d0; opacity: .08;
       pointer-events: none;
     }
     .sidebar .accordion { position: relative; z-index: 1; }
@@ -894,18 +947,18 @@ ui <- page_navbar(
       display: flex; align-items: center; gap: 10px; margin: 0;
     }
     .sidebar .checkbox label,
-    .sidebar .checkbox span { color: #10204a !important; font-size: 1.05rem; }
+    .sidebar .checkbox span { color: #0f2546 !important; font-size: 1.05rem; }
     .sidebar input[type='checkbox'] {
-      width: 1.25em; height: 1.25em; margin: 0; accent-color: #1d6ae5;
+      width: 1.25em; height: 1.25em; margin: 0; accent-color: #1667d0;
     }
     .sidebar input[type='checkbox']:checked {
-      background-color: #1d6ae5 !important; border-color: #1d6ae5 !important;
+      background-color: #1667d0 !important; border-color: #1667d0 !important;
     }
     .filter-head {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 1.4rem; font-weight: 800; color: #10204a; margin: 8px 0 12px;
+      font-size: 1.4rem; font-weight: 800; color: #0f2546; margin: 8px 0 12px;
     }
-    .filter-head .bi { color: #0b5cbf; }
+    .filter-head .bi { color: #1667d0; }
     .filter-head a { font-size: 0.95rem; font-weight: 500; color: #6b7280; text-decoration: none; }
     .sidebar .accordion { --bs-accordion-border-width: 0; --bs-accordion-bg: transparent; }
     .sidebar .accordion-item {
@@ -914,44 +967,44 @@ ui <- page_navbar(
     }
     .sidebar .accordion-button,
     .sidebar .accordion-button:not(.collapsed) {
-      background: white; color: #10204a; font-weight: 700; font-size: 1.1rem;
+      background: white; color: #0f2546; font-weight: 700; font-size: 1.1rem;
       box-shadow: none;
     }
-    .sidebar .accordion-icon { color: #0b5cbf; font-size: 1.3em; }
+    .sidebar .accordion-icon { color: #1667d0; font-size: 1.3em; }
     .sidebar .accordion-body {
-      background: #f3f7fd; border-radius: 12px; margin: 0 12px 12px; padding: 16px 18px;
+      background: #eef6fd; border-radius: 12px; margin: 0 12px 12px; padding: 16px 18px;
     }
     .sidebar .form-check-input {
       width: 1.25em; height: 1.25em; border-radius: 6px;
     }
     .sidebar .form-check-input:checked {
-      background-color: #1d6ae5 !important; border-color: #1d6ae5 !important;
+      background-color: #1667d0 !important; border-color: #1667d0 !important;
     }
-    .sidebar .form-check-label { font-size: 1.05rem; color: #10204a !important; }
+    .sidebar .form-check-label { font-size: 1.05rem; color: #0f2546 !important; }
     .irs--shiny .irs-bar {
-      background: linear-gradient(90deg, #60a5fa, #0b5cbf); border: none;
+      background: linear-gradient(90deg, #2a9ee6, #1667d0); border: none;
     }
     .irs--shiny .irs-handle { background: white; border: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
     .irs--shiny .irs-from, .irs--shiny .irs-to, .irs--shiny .irs-single {
-      background: #0b5cbf; border-radius: 8px; font-weight: 600; padding: 3px 8px;
+      background: #1667d0; border-radius: 8px; font-weight: 600; padding: 3px 8px;
     }
 
     /* BASIC / EXPERT TOGGLE */
-    #mode .btn-group-container-sw {
-      border: 1.5px solid #2f6fe0; border-radius: 999px; overflow: hidden;
-      background: white; box-shadow: 0 4px 14px rgba(30, 55, 90, .10);
+    :is(#mode, #mode2) .btn-group-container-sw {
+      border: 1.5px solid #1667d0; border-radius: 999px; overflow: hidden;
+      background: white; box-shadow: 0 4px 14px rgba(22, 103, 208, .10);
     }
-    #mode .btn {
+    :is(#mode, #mode2) .btn {
       border: none !important; border-radius: 0 !important;
-      background: white; color: #1d3f8a; font-weight: 600; padding: 8px 26px;
+      background: white; color: #1667d0; font-weight: 600; padding: 8px 26px;
     }
-    #mode .btn.active,
-    #mode .btn:has(input:checked),
-    #mode .btn-check:checked + .btn {
-      background: linear-gradient(90deg, #3b7bea, #1d4fb8) !important;
-      color: white !important;
+    :is(#mode, #mode2) .btn.active,
+    :is(#mode, #mode2) .btn:has(input:checked),
+    :is(#mode, #mode2) .btn-check:checked + .btn {
+    background: #1667d0 !important;
+    color: white !important;
     }
-    #mode .btn:focus { box-shadow: none; }
+    :is(#mode, #mode2) .btn:focus { box-shadow: none; }
     .tab-pane[data-value='Patients'] .modebar,
     .tab-pane[data-value='Did it help?'] .modebar,
     .tab-pane[data-value='Who benefited?'] .modebar { display: none !important; }
@@ -964,16 +1017,17 @@ ui <- page_navbar(
     .read-more {
       position: absolute; left: 20px; bottom: 20px;
       display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, .92); color: #0b5cbf;
+      background: rgba(255, 255, 255, .92); color: #1667d0;
       font-weight: 700; padding: 10px 20px; border-radius: 999px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, .15); transition: all .2s;
     }
-    .banner-wrap:hover .read-more { background: #0b5cbf; color: white; }
+    .banner-wrap:hover .read-more { background: #1667d0; color: white; }
 
     .navbar {
-      box-shadow: 0 2px 12px rgba(30, 55, 90, .08);
+    background: transparent !important; box-shadow: none !important;
+      padding-top: 18px !important;
+      padding-bottom: 18px !important;
     }
-
     .card {
       border: 1px solid #e5eaf2;
       border-radius: 14px;
@@ -1133,6 +1187,100 @@ ui <- page_navbar(
         font-style: italic;
         line-height: 1.6;
       }
+      
+    /* EXPERT SIDEBAR (dark) */
+    .main:has(.tab-pane[data-value='Expert'].active) { padding: 0 !important; }
+    #expert_side {
+      background: #0b1120 !important;
+      border-right: 1px solid rgba(255, 255, 255, .06) !important;
+    }
+    #expert_side .sidebar-content { padding: 22px 0 !important; gap: 0; }
+    .ex-head {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 1.15rem; font-weight: 700; color: #ffffff;
+      margin: 0 24px 22px;
+    }
+    .ex-head .bi { color: #4fb3f6; width: 1.2em; height: 1.2em; }
+    #expert_section, #expert_section .btn-group-container-sw,
+    #expert_section .btn-group-vertical { width: 100% !important; }
+    #expert_section .btn {
+      text-align: left; border: none !important; border-radius: 0 !important;
+      background: transparent; color: #8b9bb8; font-size: 0.95rem;
+      padding: 11px 24px; margin: 0;
+    }
+    #expert_section .btn .bi { margin-right: 12px; }
+    #expert_section .btn:hover { background: rgba(255, 255, 255, .04); color: #cbd5e1; }
+    #expert_section .btn.active,
+    #expert_section .btn:has(input:checked) {
+      background: #19223a !important; color: #ffffff !important;
+      box-shadow: inset 3px 0 0 #4fb3f6;
+    }
+    #expert_side .accordion { --bs-accordion-bg: transparent; }
+    #expert_side .accordion-item {
+      background: transparent !important; border: none;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 0 !important; box-shadow: none; margin: 22px 0 0;
+    }
+    #expert_side .accordion-button,
+    #expert_side .accordion-button:not(.collapsed) {
+      background: transparent !important; color: #cbd5e1;
+      font-size: 0.95rem; font-weight: 600; padding: 14px 24px;
+    }
+    #expert_side .accordion-button::after { filter: invert(1) opacity(.6); }
+    #expert_side .accordion-icon { color: #4fb3f6; font-size: 1em; }
+    #expert_side .accordion-body { background: transparent !important; margin: 0; padding: 4px 24px 16px; }
+    #expert_side .control-label { font-size: 0.75rem; font-weight: 600; color: #8b9bb8; letter-spacing: .5px; }
+    #expert_side .shiny-input-container { margin-bottom: 14px !important; }
+    #expert_side .shiny-options-group { flex-direction: row !important; gap: 20px; }
+    #expert_side .checkbox label,
+    #expert_side .checkbox span { color: #cbd5e1 !important; font-size: 0.9rem !important; }
+    #expert_side input[type='checkbox'] { accent-color: #4fb3f6; }
+    #expert_side .irs--shiny .irs-line { background: #1f2a44; border: none; }
+    #expert_side .irs--shiny .irs-bar,
+    #expert_side .irs--shiny .irs-from,
+    #expert_side .irs--shiny .irs-to { background: #4fb3f6; color: #0b1120; }
+    #expert_side .irs--shiny .irs-min,
+    #expert_side .irs--shiny .irs-max { background: rgba(255, 255, 255, .08); color: #8b9bb8; }
+    #expert_side .irs--shiny .irs-grid-text { color: #8b9bb8; }
+    #ex_reset { font-size: 0.8rem; color: #8b9bb8; text-decoration: none; }
+    #ex_reset:hover { color: #4fb3f6; }
+    #expert_side .accordion-button:focus,
+    #expert_side .accordion-button:not(.collapsed) { box-shadow: none !important; }
+    #expert_side .accordion-collapse { border-top: none !important; }
+    .navbar-nav:has(.nav-link.active[data-value='Expert']) { visibility: hidden; }
+    body:has(.tab-pane[data-value='Expert'].active) .navbar { display: none !important; }
+    /* Expert content: flush with sidebar and top */
+    .ex-layout > .main { padding: 0 !important; position: relative; }
+    .ex-layout .expert-dashboard {
+      max-width: none !important; margin: 0 !important; border: none !important;
+      padding: 0 40px 40px !important;
+    }
+    /* Dark title bar; the Basic/Expert toggle sits inside it */
+    .ex-layout .dashboard-header {
+      display: flex; flex-direction: column; justify-content: center;
+      height: 112px; margin: 0 -40px 28px !important;
+      padding: 0 280px 0 40px !important;
+      background: #111a2e; border-bottom: none !important;
+    }
+    .ex-layout .dashboard-header h2 { color: #ffffff !important; }
+    .ex-layout .dashboard-header p { color: #8b9bb8 !important; }
+    .ex-layout .dashboard-header { position: relative; }
+    .ex-mode {
+      position: absolute; top: 50%; right: 40px; z-index: 20;
+      transform: translateY(-50%);
+    }
+    /* Dark version of the toggle, only inside Expert */
+    #mode2 .btn-group-container-sw {
+      background: #0b1120 !important;
+      border: 1px solid rgba(255, 255, 255, .14) !important;
+      box-shadow: none !important;
+    }
+    #mode2 .btn { background: transparent !important; color: #8b9bb8 !important; }
+    #mode2 .btn.active,
+    #mode2 .btn:has(input:checked),
+    #mode2 .btn-check:checked + .btn {
+      background: #1e3a8a !important; color: #ffffff !important;
+    }
   ")),
   
   # ----------------------------------------------------------
@@ -1193,10 +1341,7 @@ server <- function(input, output, session) {
   
   standard_tabs <- c("Overview", "Patients", "Did it help?", "Who benefited?")
   
-  expert_tabs <- c(
-    "Expert Overview", "Baseline", "Outcomes",
-    "Survival", "Subgroups", "Safety"
-  )
+  expert_tabs <- "Expert"
   
   update_navigation <- function(expert = FALSE) {
     
@@ -1213,12 +1358,18 @@ server <- function(input, output, session) {
     
     bslib::nav_select(
       "main_nav",
-      selected = if (expert) "Expert Overview" else "Overview"
+      selected = if (expert) "Expert" else "Overview"
     )
   }
   
   expert_data <- reactive({
-    filtered_data()
+    dig %>%
+      filter(
+        SEX %in% as.numeric(input$ex_sex),
+        RACE %in% as.numeric(input$ex_race),
+        AGE >= input$ex_age[1],
+        AGE <= input$ex_age[2]
+      )
   })
   
   observeEvent(input$mode, {
@@ -1238,18 +1389,44 @@ server <- function(input, output, session) {
     updateRadioGroupButtons(session, "mode", selected = "Expert")
   })
   
-  # Sidebar: locked on Overview, open on the three Basic pages
+  # Sidebar: locked on Overview and in Expert, open on the three Basic pages
   observeEvent(input$main_nav, {
-    if (input$main_nav == "Overview") {
+    if (input$main_nav %in% c("Overview", "Expert")) {
       toggle_sidebar("filters", open = FALSE)
       shinyjs::hide(selector = ".collapse-toggle")
-    } else if (input$main_nav %in% c("Patients", "Did it help?", "Who benefited?")) {
+    } else {
       toggle_sidebar("filters", open = TRUE)
       shinyjs::show(selector = ".collapse-toggle")
-    } else {
-      shinyjs::show(selector = ".collapse-toggle")
     }
-  })  
+  })
+  
+  # Expert sidebar navigation
+  observeEvent(input$expert_section, {
+    nav_select("expert_pages", input$expert_section)
+    # Move the Basic/Expert toggle into this page's title bar
+    shinyjs::runjs(sprintf(
+      "var t = document.querySelector('.ex-mode');
+       var h = document.querySelector(\".tab-pane[data-value='%s'] .dashboard-header\");
+       if (t && h) h.appendChild(t);",
+      input$expert_section
+    ))
+  })
+  
+  # Expert filters reset
+  observeEvent(input$ex_reset, {
+    updateCheckboxGroupInput(session, "ex_sex", selected = c(1, 2))
+    updateCheckboxGroupInput(session, "ex_race", selected = c(1, 2))
+    updateSliderInput(session, "ex_age", value = c(21, 90))
+  })
+  
+  # Second Basic/Expert toggle shown in Expert mode
+  observeEvent(input$mode2, {
+    updateRadioGroupButtons(session, "mode", selected = input$mode2)
+  }, ignoreInit = TRUE)
+  
+  observeEvent(input$mode, {
+    updateRadioGroupButtons(session, "mode2", selected = input$mode)
+  }, ignoreInit = TRUE)
   
   
   # ----------------------------------------------------------
