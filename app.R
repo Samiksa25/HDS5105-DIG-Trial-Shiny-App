@@ -837,10 +837,12 @@ ui <- page_navbar(
                 6,
                 div(
                   class = "dashboard-panel",
-                  h4("Risk difference"),
-                  plotlyOutput("rd_overview", height = "340px"),
-                  
-                  chart_note("Each dot is Digoxin risk minus Placebo risk, with a line for the 95% confidence interval. A line that crosses the vertical zero line means the difference could be chance.")
+                  h4("Treatment effect estimates"),
+                  div(class = "small-table", tableOutput("tbl_effect")),
+                  div(
+                    class = "chart-explanation",
+                    "Risk difference = Digoxin risk minus Placebo risk (percentage points). Relative risk = Digoxin risk divided by Placebo risk. Both with 95% CI."
+                  )
                 )
               ),
               
@@ -912,10 +914,8 @@ ui <- page_navbar(
             
             div(
               class = "dashboard-panel",
-              h4("Patient demographic profile"),
-              plotlyOutput("expert_demographic_plot", height = "390px"),
-              
-              chart_note("This shows what share of each group were male, White, had diabetes or had high blood pressure. Bars of similar length mean the groups were well matched.")
+              h4("Patient characteristics"),
+              div(class = "small-table", tableOutput("tbl_baseline"))
             )
             
           )
@@ -939,10 +939,8 @@ ui <- page_navbar(
             
             div(
               class = "dashboard-panel",
-              h4("Outcome percentages"),
-              plotlyOutput("expert_outcome_detail", height = "390px"),
-              
-              chart_note("Each pair of bars compares the Placebo and Digoxin groups on one outcome. A shorter bar means fewer patients had that event. Hover a bar to see the patient counts.")
+              h4("Outcome counts"),
+              div(class = "small-table", tableOutput("tbl_outcomes"))
             ),
             
             div(
@@ -963,10 +961,12 @@ ui <- page_navbar(
             
             div(
               class = "dashboard-panel",
-              h4("P-value comparison"),
-              plotlyOutput("expert_pvalue_plot", height = "320px"),
-              
-              chart_note("A p-value shows how likely a gap this big is to be just chance. A bar shorter than the dashed line (0.05) is unlikely to be chance. For age and BMI we want long bars, because that means no real difference between the groups.")
+              h4("Key statistical tests"),
+              div(class = "small-table", tableOutput("tbl_tests")),
+              div(
+                class = "chart-explanation",
+                "A p-value below 0.05 suggests the gap is unlikely to be chance. For age and BMI we want p above 0.05, meaning the groups started out alike."
+              )
             )
             
           )
@@ -1458,6 +1458,11 @@ ui <- page_navbar(
       .kpi-table th {
         text-align: center;
       }
+
+      /* Compact tables */
+      .small-table { max-width: 760px; }
+      .small-table table { font-size: 12.5px; }
+      .small-table .table > :not(caption) > * > * { padding: 4px 9px; }
 
       /* Notes */
       .chart-explanation {
@@ -2167,40 +2172,10 @@ server <- function(input, output, session) {
   })
   
   
-  # Share of each group by sex, race, diabetes and hypertension
-  output$expert_demographic_plot <- renderPlotly({
-    
-    validate(need(nrow(expert_data()) > 0, "No patients match the selected filters."))
-    
-    s <- expert_data() |>
-      group_by(group) |>
-      summarise(
-        Male = mean(SEX == 1, na.rm = TRUE) * 100,
-        White = mean(RACE == 1, na.rm = TRUE) * 100,
-        Diabetes = mean(DIABETES == 1, na.rm = TRUE) * 100,
-        Hypertension = mean(HYPERTEN == 1, na.rm = TRUE) * 100,
-        .groups = "drop"
-      ) |>
-      pivot_longer(-group, names_to = "Characteristic", values_to = "Percentage")
-    
-    s$lab <- paste0(round(s$Percentage, 1), "%")
-    
-    animated_bars(
-      s, "Characteristic", "Percentage",
-      horizontal = TRUE,
-      value_title = "Patients (%)",
-      label_col = "lab",
-      value_range = c(0, 110)
-    )
-    
-  })
-  
-  
   # ==========================================================
   # EXPERT MODE: OUTCOME SUMMARIES
   # ==========================================================
   
-  output$rd_overview <- renderPlotly({ make_rd_plot(expert_data()) })
   output$rd_outcomes <- renderPlotly({ make_rd_plot(expert_data()) })
   output$ci_overview <- renderPlotly({ make_ci_plot(expert_data()) })
   output$ci_outcomes <- renderPlotly({ make_ci_plot(expert_data()) })
@@ -2247,84 +2222,87 @@ server <- function(input, output, session) {
     make_outcome_plot(expert_data())
   })
   
-  output$expert_outcome_detail <- renderPlotly({
-    make_outcome_plot(expert_data())
-  })
-  
-  
   # ==========================================================
   # EXPERT MODE: STATISTICAL TESTS
   # ==========================================================
   
-  # P-VALUE PLOT
-  output$expert_pvalue_plot <- renderPlotly({
-    
+  # ==========================================================
+  # EXPERT MODE: FOUR SMALL TABLES
+  # ==========================================================
+  
+  # 1. Baseline characteristics
+  output$tbl_baseline <- renderTable({
+    d <- expert_data() |> filter(!is.na(group))
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
+    d |>
+      group_by(Group = group) |>
+      summarise(
+        Patients       = n(),
+        `Mean age`     = round(mean(AGE, na.rm = TRUE), 1),
+        `Mean BMI`     = round(mean(BMI, na.rm = TRUE), 1),
+        `Male (%)`     = round(mean(SEX == 1, na.rm = TRUE) * 100, 1),
+        `Diabetes (%)` = round(mean(DIABETES == 1, na.rm = TRUE) * 100, 1),
+        .groups = "drop"
+      )
+  }, striped = TRUE, bordered = TRUE, spacing = "xs")
+  
+  # 2. Outcome counts
+  output$tbl_outcomes <- renderTable({
     d <- expert_data()
-    
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
+    bind_rows(lapply(names(outcome_variables), function(l) {
+      r <- rd_stats(d, l, outcome_variables[[l]])
+      data.frame(
+        Outcome = l,
+        Placebo = sprintf("%d / %d (%.1f%%)", r$e0, r$n0, 100 * r$e0 / r$n0),
+        Digoxin = sprintf("%d / %d (%.1f%%)", r$e1, r$n1, 100 * r$e1 / r$n1),
+        check.names = FALSE
+      )
+    }))
+  }, striped = TRUE, bordered = TRUE, spacing = "xs")
+  
+  # 3. Treatment effect estimates
+  output$tbl_effect <- renderTable({
+    d <- expert_data()
+    validate(need(nrow(d) > 0, "No patients match the selected filters."))
+    bind_rows(lapply(names(outcome_variables), function(l) {
+      r <- rd_stats(d, l, outcome_variables[[l]])
+      ok <- is.finite(r$rd)
+      data.frame(
+        Outcome = l,
+        `Risk difference (points)` =
+          if (ok) sprintf("%.2f (%.2f to %.2f)", r$rd, r$rd_lo, r$rd_hi) else "n/a",
+        `Relative risk` =
+          if (ok) sprintf("%.2f (%.2f to %.2f)", r$rr, r$rr_lo, r$rr_hi) else "n/a",
+        check.names = FALSE
+      )
+    }))
+  }, striped = TRUE, bordered = TRUE, spacing = "xs")
+  
+  # 4. Key statistical tests
+  output$tbl_tests <- renderTable({
+    d <- expert_data()
     validate(need(nrow(d) > 0, "No patients match the selected filters."))
     
-    pvals <- c(
-      "Mortality" = tryCatch(
-        chisq.test(table(d$group, d$DEATH))$p.value,
-        error = function(e) NA_real_
-      ),
-      "Hospitalisation" = tryCatch(
-        chisq.test(table(d$group, d$HOSP))$p.value,
-        error = function(e) NA_real_
-      ),
-      "Age difference" = tryCatch(
-        t.test(AGE ~ group, data = d)$p.value,
-        error = function(e) NA_real_
-      ),
-      "BMI difference" = tryCatch(
-        t.test(BMI ~ group, data = d)$p.value,
-        error = function(e) NA_real_
-      )
-    )
+    p_chi <- function(v) tryCatch(
+      suppressWarnings(chisq.test(table(d$group, d[[v]]))$p.value),
+      error = function(e) NA_real_)
+    p_t <- function(v) tryCatch(
+      t.test(d[[v]] ~ d$group)$p.value,
+      error = function(e) NA_real_)
     
     z <- data.frame(
-      Test = names(pvals),
-      P_value = as.numeric(pvals)
-    ) |>
-      filter(is.finite(P_value)) |>
-      arrange(P_value) |>
-      mutate(
-        Significance = ifelse(P_value < .05, "p < 0.05", "p ≥ 0.05"),
-        Label = format(signif(P_value, 3), scientific = FALSE)
-      )
-    
-    validate(
-      need(nrow(z) > 0, "No valid statistical tests could be calculated.")
+      Test = c("Mortality (chi-square)", "Hospitalisation (chi-square)",
+               "Age (Welch t-test)", "BMI (Welch t-test)"),
+      p = c(p_chi("DEATH"), p_chi("HOSP"), p_t("AGE"), p_t("BMI"))
     )
-    
-    z$Test <- factor(z$Test, levels = z$Test)
-    
-    plot_ly(
-      grow_data(z, "P_value"),
-      x = ~shown, y = ~Test, color = ~Significance, frame = ~step,
-      type = "bar", orientation = "h",
-      colors = c("p < 0.05" = signif_col, "p ≥ 0.05" = neutral_col),
-      text = ~Label,
-      hovertemplate = "%{y}<br>p = %{text}<extra></extra>"
-    ) |>
-      layout(
-        xaxis = list(title = "P-value", range = c(0, 1)),
-        yaxis = list(title = "", autorange = "reversed"),
-        shapes = list(list(
-          type = "line", x0 = .05, x1 = .05, y0 = 0, y1 = 1, yref = "paper",
-          line = list(color = "#555", dash = "dash", width = 1.5)
-        )),
-        annotations = list(list(
-          x = .05, y = 1, yref = "paper", text = "p = 0.05",
-          showarrow = FALSE, xanchor = "left", yanchor = "bottom",
-          font = list(size = 11, color = "#555")
-        )),
-        legend = list(orientation = "h", y = -0.3)
-      ) |>
-      plotly_layout() |>
-      finish_animated()
-    
-  })
+    data.frame(
+      Test = z$Test,
+      `p-value` = ifelse(is.finite(z$p), format.pval(z$p, digits = 3), "n/a"),
+      Result = ifelse(is.finite(z$p), ifelse(z$p < .05, "p < 0.05", "p ≥ 0.05"), "n/a"),
+      check.names = FALSE
+    )
+  }, striped = TRUE, bordered = TRUE, spacing = "xs")
   
   
   # ==========================================================
