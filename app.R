@@ -15,10 +15,7 @@ library(plotly)
 library(shinyWidgets)
 library(shinyjs)
 library(htmlwidgets)
-<<<<<<< HEAD
 library(survival)
-=======
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
 
 
 # ============================================================
@@ -243,7 +240,6 @@ outcome_variables <- c(
 )
 
 
-<<<<<<< HEAD
 
 # ------------------------------------------------------------
 # Statistics + chart helpers for the Expert charts
@@ -571,8 +567,6 @@ time_event_vars <- list(
 )
 
 
-=======
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
 # ============================================================
 # 3. USER INTERFACE
 # ============================================================
@@ -629,23 +623,15 @@ ui <- page_navbar(
           value_box(height = "130px", class = "card-link",
                     onclick = "Shiny.setInputValue('go_page', 'Patients', {priority: 'event'})",
                     showcase_layout = showcase_left_center(width = 0.2),
-<<<<<<< HEAD
                     title = "Patients in the trial",
                     value = "6,800",
                     showcase = bs_icon("people"),
                     div(class = "vb-deco", bs_icon("people-fill"))
-=======
-            title = "Patients in the trial",
-            value = "6,800",
-            showcase = bs_icon("people"),
-            div(class = "vb-deco", bs_icon("people-fill"))
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
           ),
           
           value_box(height = "130px", class = "card-link",
                     onclick = "Shiny.setInputValue('go_page', 'Did it help?', {priority: 'event'})",
                     showcase_layout = showcase_left_center(width = 0.2),
-<<<<<<< HEAD
                     title = "Heart failure hospital stays",
                     value = span(
                       style = "display: inline-flex; align-items: center; gap: 14px; white-space: nowrap;",
@@ -655,42 +641,21 @@ ui <- page_navbar(
                            span(span("8", class = "badge-num"), HTML("percentage<br>points")))
                     ),
                     showcase = bs_icon("hospital", style = "color: #1667d0;")
-=======
-            title = "Heart failure hospital stays",
-            value = span(
-              style = "display: inline-flex; align-items: center; gap: 14px; white-space: nowrap;",
-              "35% → 27%",
-              span(class = "badge-down badge-right",
-                   span("↓", style = "font-size: 2.2em; font-weight: 700;"),
-                   span(span("8", class = "badge-num"), HTML("percentage<br>points")))
-            ),
-            showcase = bs_icon("hospital", style = "color: #1667d0;")
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
           ),
           
           value_box(height = "130px",
                     class = "vb-wave card-link",
                     onclick = "Shiny.setInputValue('go_page', 'Who benefited?', {priority: 'event'})",
                     showcase_layout = showcase_left_center(width = 0.2),
-<<<<<<< HEAD
                     title = "Lower risk of hospital stay",
                     value = span("23% "),
                     showcase = bs_icon("heart-pulse", style = "color: #1667d0;")
-=======
-            title = "Lower risk of hospital stay",
-            value = span("23% "),
-            showcase = bs_icon("heart-pulse", style = "color: #1667d0;")
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
           )  
         )
       )
     )
   ),
-<<<<<<< HEAD
   
-=======
-
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
   
   
   # ----------------------------------------------------------
@@ -761,13 +726,8 @@ ui <- page_navbar(
       transform: translateY(-50%); margin-top: 10px;",
       radioGroupButtons(inputId = "mode", choices = c("Basic", "Expert"), 
                         selected = "Basic")
-<<<<<<< HEAD
     )
   ),
-=======
-      )
-    ),
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
   
   
   # ==========================================================
@@ -823,7 +783,6 @@ ui <- page_navbar(
       ),
       navset_hidden(
         id = "expert_pages",
-<<<<<<< HEAD
         
         # EXPERT OVERVIEW
         nav_panel_hidden(
@@ -1125,356 +1084,6 @@ ui <- page_navbar(
   ),
   
   
-=======
-  
-  # EXPERT OVERVIEW
-  nav_panel_hidden(
-    
-    "Expert Overview",
-    
-    div(
-      class = "expert-dashboard",
-      
-      div(
-        class = "dashboard-header",
-        h2("DIG Trial Dashboard"),
-        p("An overview of trial participants, treatment outcomes and data quality.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Key figures"),
-        tags$table(
-          class = "table table-bordered kpi-table",
-          tags$thead(
-            tags$tr(
-              tags$th("Total patients"),
-              tags$th("Hospitalisations"),
-              tags$th("Overall mortality"),
-              tags$th("Complete records")
-            )
-          ),
-          tags$tbody(
-            tags$tr(
-              tags$td(textOutput("kpi_patients", inline = TRUE)),
-              tags$td(textOutput("kpi_hospitalisations", inline = TRUE)),
-              tags$td(textOutput("kpi_mortality", inline = TRUE)),
-              tags$td(textOutput("kpi_complete", inline = TRUE))
-            )
-          )
-        )
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Treatment outcomes"),
-        p("Observed outcome percentages in the Placebo and Digoxin groups."),
-        plotlyOutput("expert_outcome_plot", height = "370px"),
-        
-        chart_note("Each pair of bars compares the Placebo and Digoxin groups on one outcome. A shorter bar means fewer patients had that event. These are plain percentages, so a small gap could just be chance.")
-      ),
-      
-      fluidRow(
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Treatment effect estimates"),
-            tableOutput("expert_effect_overview")
-          )
-        ),
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Key statistical findings"),
-            tableOutput("expert_tests_overview")
-          )
-        )
-        
-      )
-      
-    )
-    
-  ),
-  
-  
-  # BASELINE
-  nav_panel_hidden(
-    
-    "Baseline",
-    
-    div(
-      class = "expert-dashboard",
-      
-      div(
-        class = "dashboard-header",
-        h2("Baseline characteristics"),
-        p("Explore demographic and clinical characteristics of trial participants.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Patient characteristics by treatment group"),
-        tableOutput("expert_characteristics")
-      ),
-      
-      fluidRow(
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Age distribution"),
-            plotlyOutput("expert_age_plot", height = "390px"),
-            
-            chart_note("Placebo patients are on the left and Digoxin patients on the right. If both sides have a similar shape, the two groups were about the same age at the start, which is what we hope to see.")
-          )
-        ),
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("BMI distribution by age"),
-            plotlyOutput("expert_bmi_plot", height = "390px"),
-            
-            chart_note("Each line follows the average BMI (weight relative to height) as patients get older. Lines that stay close together mean the two groups were similar.")
-          )
-        )
-        
-      ),
-      
-      fluidRow(
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Patient demographic profile"),
-            plotlyOutput("expert_demographic_plot", height = "390px"),
-            
-            chart_note("This shows what share of each group were male, White, had diabetes or had high blood pressure. Bars of similar length mean the groups were well matched.")
-          )
-        ),
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Demographic counts"),
-            tableOutput("expert_demographics")
-          )
-        )
-        
-      )
-      
-    )
-    
-  ),
-  
-  
-  # OUTCOMES
-  nav_panel_hidden(
-    
-    "Outcomes",
-    
-    div(
-      class = "expert-dashboard",
-      
-      div(
-        class = "dashboard-header",
-        h2("Treatment outcomes"),
-        p("Compare clinical outcomes and assess evidence for differences between groups.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Outcome percentages"),
-        plotlyOutput("expert_outcome_detail", height = "390px"),
-        
-        chart_note("Each pair of bars compares the Placebo and Digoxin groups on one outcome. A shorter bar means fewer patients had that event. These are plain percentages, so a small gap could just be chance.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Outcome counts and percentages"),
-        tableOutput("expert_treatment_table")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Treatment effect estimates"),
-        tableOutput("expert_effect_table"),
-        div(
-          class = "chart-explanation",
-          "Risk difference is Digoxin risk minus Placebo risk. Relative risk is the event risk in Digoxin divided by the event risk in Placebo."
-        )
-      ),
-      
-      fluidRow(
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("P-value comparison"),
-            plotlyOutput("expert_pvalue_plot", height = "320px"),
-            
-            chart_note("A p-value shows how likely a gap this big is to be just chance. A bar shorter than the dashed line (0.05) is unlikely to be chance. For age and BMI we want long bars, because that means no real difference between the groups.")
-          )
-        ),
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Statistical test results"),
-            tableOutput("expert_tests_table")
-          )
-        )
-        
-      )
-      
-    )
-    
-  ),
-  
-  
-  # SURVIVAL
-  nav_panel_hidden(
-    
-    "Survival",
-    
-    div(
-      class = "expert-dashboard",
-      
-      div(
-        class = "dashboard-header",
-        h2("Survival analysis"),
-        p("Check event and follow-up information before conducting survival analysis.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Survival data readiness"),
-        tableOutput("expert_survival_check")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Follow-up time summary"),
-        tableOutput("expert_followup_table")
-      ),
-      
-      div(
-        class = "chart-explanation",
-        "These checks do not constitute a Kaplan–Meier analysis. Follow-up time for censored participants and event coding must be verified before survival estimates or a Cox model are produced."
-      )
-      
-    )
-    
-  ),
-  
-  
-  # SUBGROUPS
-  nav_panel_hidden(
-    
-    "Subgroups",
-    
-    div(
-      class = "expert-dashboard",
-      
-      div(
-        class = "dashboard-header",
-        h2("Subgroup analysis"),
-        p("Explore observed outcomes across age and diabetes groups.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Outcome by age group"),
-        plotlyOutput("expert_subgroup_age", height = "390px"),
-        
-        chart_note("Each cluster is one age group. Inside it, compare the Placebo and Digoxin bars to see how many patients died or got worse heart failure.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Outcome by diabetes status"),
-        plotlyOutput("expert_subgroup_diabetes", height = "390px"),
-        
-        chart_note("Each cluster is patients with or without diabetes. Inside it, compare the Placebo and Digoxin bars to see how many patients died or got worse heart failure.")
-      ),
-      
-      div(
-        class = "chart-explanation",
-        "These charts describe observed subgroup percentages. They do not establish that treatment effects differ between subgroups; a formal treatment-by-subgroup interaction analysis is required."
-      )
-      
-    )
-    
-  ),
-  
-  
-  # SAFETY
-  nav_panel_hidden(
-    
-    "Safety",
-    
-    div(
-      class = "expert-dashboard",
-      
-      div(
-        class = "dashboard-header",
-        h2("Safety and data quality"),
-        p("Review recorded clinical events and assess missing information.")
-      ),
-      
-      div(
-        class = "dashboard-panel",
-        h4("Recorded clinical outcome comparison"),
-        plotlyOutput("expert_safety_plot", height = "390px"),
-        
-        chart_note("The same outcomes as before, shown again as a safety check. If the Digoxin bars were clearly taller than the Placebo bars, that would be a warning sign.")
-      ),
-      
-      fluidRow(
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Data completeness"),
-            h5(textOutput("expert_complete_records")),
-            plotlyOutput("expert_missing_plot", height = "400px"),
-            
-            chart_note("Longer bars mean more information is missing for that measure. Short bars mean the data is almost complete.")
-          )
-        ),
-        
-        column(
-          6,
-          div(
-            class = "dashboard-panel",
-            h4("Missing data summary"),
-            tableOutput("expert_missing_table")
-          )
-        )
-        
-      )
-      
-    )
-    
-  )
-)
-)
-),
-    
-  
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
   # ----------------------------------------------------------
   # NAVIGATION BAR SETTINGS
   # ----------------------------------------------------------
@@ -2202,11 +1811,7 @@ server <- function(input, output, session) {
       ggplotly(History) %>% style(hovertemplate = "%{y}<br>%{x:.1f}% of patients<extra>%{fullData.name}</extra>")  }  
   })
   
-<<<<<<< HEAD
   
-=======
- 
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
   # ----------------------------------------------------------
   # DID IT HELP?
   # ----------------------------------------------------------
@@ -2771,40 +2376,7 @@ server <- function(input, output, session) {
     
     plot_curves(km, cumulative = FALSE, y_title = "Patients still event-free")
     
-<<<<<<< HEAD
   })
-=======
-    d <- expert_data()
-    
-    vars <- intersect(c("DEATHDAY", "DWHFDAYS"), names(d))
-    
-    bind_rows(
-      
-      lapply(
-        
-        vars,
-        
-        function(v) {
-          
-          x <- d[[v]]
-          
-          data.frame(
-            Variable = v,
-            Non_missing = sum(!is.na(x)),
-            Missing = sum(is.na(x)),
-            Minimum = if (all(is.na(x))) NA_real_ else min(x, na.rm = TRUE),
-            Median = if (all(is.na(x))) NA_real_ else median(x, na.rm = TRUE),
-            Maximum = if (all(is.na(x))) NA_real_ else max(x, na.rm = TRUE)
-          )
-          
-        }
-        
-      )
-      
-    )
-    
-  }, striped = TRUE, bordered = TRUE, spacing = "s")
->>>>>>> 1fc23668a2204abbea1f368d43d713aa16aa9842
 }
 
 
