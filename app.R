@@ -1,3 +1,5 @@
+
+
 # ============================================================
 # DIG TRIAL EXPLORER
 # ============================================================
@@ -230,6 +232,28 @@ chart_note <- function(...) {
     class = "chart-note",
     span(class = "chart-note-label", "What this shows: "),
     ...
+  )
+}
+
+# JavaScript that jumps to a section of the Expert dashboard.
+# Clicks on charts are ignored so hovering, zooming and dragging
+# a plotly chart never navigates away by accident.
+ex_go_js <- function(target) {
+  sprintf(
+    "if (!event.target.closest('.html-widget')) Shiny.setInputValue('ex_go', '%s', {priority: 'event'})",
+    target
+  )
+}
+
+# Clickable card that jumps to a sidebar section in Expert mode
+ex_nav_card <- function(target, icon, title, desc) {
+  div(
+    class = "ex-nav-card",
+    onclick = ex_go_js(target),
+    bs_icon(icon),
+    div(class = "ex-nav-title", title),
+    p(class = "ex-nav-desc", desc),
+    div(class = "ex-nav-go", "Open ", bs_icon("arrow-right"))
   )
 }
 
@@ -798,9 +822,25 @@ ui <- page_navbar(
               p("An overview of trial participants, treatment outcomes and data quality.")
             ),
             
+            # One card for every page in the sidebar
             div(
-              class = "dashboard-panel",
-              h4("Key figures"),
+              class = "ex-nav-grid",
+              ex_nav_card("Baseline",  "people",        "Baseline",
+                          "Who took part and whether the groups started out alike."),
+              ex_nav_card("Outcomes",  "bar-chart",     "Outcomes",
+                          "Results, effect sizes and statistical tests."),
+              ex_nav_card("Survival",  "clock-history", "Survival",
+                          "Kaplan–Meier curves for time to event."),
+              ex_nav_card("Subgroups", "diagram-3",     "Subgroups",
+                          "Does the effect differ by age, sex, race or diabetes?"),
+              ex_nav_card("Safety",    "shield-check",  "Safety & data quality",
+                          "Recorded events and missing data.")
+            ),
+            
+            div(
+              class = "dashboard-panel panel-link",
+              onclick = ex_go_js("Baseline"),
+              h4("Key figures", span(class = "panel-link-hint", "View baseline →")),
               tags$table(
                 class = "table table-bordered kpi-table",
                 tags$thead(
@@ -823,8 +863,9 @@ ui <- page_navbar(
             ),
             
             div(
-              class = "dashboard-panel",
-              h4("Treatment outcomes"),
+              class = "dashboard-panel panel-link",
+              onclick = ex_go_js("Outcomes"),
+              h4("Treatment outcomes", span(class = "panel-link-hint", "View results →")),
               p("Observed outcome percentages in the Placebo and Digoxin groups."),
               plotlyOutput("expert_outcome_plot", height = "370px"),
               
@@ -836,8 +877,9 @@ ui <- page_navbar(
               column(
                 6,
                 div(
-                  class = "dashboard-panel",
-                  h4("Treatment effect estimates"),
+                  class = "dashboard-panel panel-link",
+                  onclick = ex_go_js("Outcomes"),
+                  h4("Treatment effect estimates", span(class = "panel-link-hint", "View results →")),
                   div(class = "small-table", tableOutput("tbl_effect")),
                   div(
                     class = "chart-explanation",
@@ -849,8 +891,9 @@ ui <- page_navbar(
               column(
                 6,
                 div(
-                  class = "dashboard-panel",
-                  h4("Cumulative incidence"),
+                  class = "dashboard-panel panel-link",
+                  onclick = ex_go_js("Survival"),
+                  h4("Cumulative incidence", span(class = "panel-link-hint", "View survival →")),
                   plotlyOutput("ci_overview", height = "340px"),
                   
                   chart_note("The share of patients hospitalised over time. A lower line means fewer hospital stays.")
@@ -1567,6 +1610,46 @@ ui <- page_navbar(
     #mode2 .btn-check:checked + .btn {
       background: #1e3a8a !important; color: #ffffff !important;
     }
+
+    /* EXPERT OVERVIEW: clickable section cards */
+    .ex-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .ex-nav-card {
+      cursor: pointer;
+      border: 1px solid #c9d3e0;
+      border-left: 4px solid #1f4e79;
+      border-radius: 8px;
+      background: #f6f9fc;
+      padding: 14px 16px;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+    .ex-nav-card:hover {
+      transform: translateY(-3px);
+      background: #ffffff;
+      box-shadow: 0 8px 20px rgba(30, 55, 90, .14);
+    }
+    .ex-nav-card .bi { color: #1f4e79; width: 1.4em; height: 1.4em; }
+    .ex-nav-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700; font-size: 17px; color: #1f3a5f;
+      margin: 6px 0 4px;
+    }
+    .ex-nav-desc { font-size: 12.5px; color: #5c6675; line-height: 1.5; margin: 0; }
+    .ex-nav-go { font-size: 12.5px; font-weight: 700; color: #1667d0; margin-top: 8px; }
+
+    /* Overview panels that link to a detail page */
+    .dashboard-panel.panel-link { cursor: pointer; }
+    .panel-link-hint {
+      display: inline-block; margin-left: 10px;
+      font-size: 12.5px; font-weight: 600; color: #1667d0;
+      font-family: Helvetica, Arial, sans-serif;
+    }
+    .dashboard-panel.panel-link:hover h4 { text-decoration: underline; }
+    .dashboard-panel.panel-link .html-widget { cursor: default; }
   ")),
   
   # ----------------------------------------------------------
@@ -1696,6 +1779,13 @@ server <- function(input, output, session) {
        if (t && h) h.appendChild(t);",
       input$expert_section
     ))
+  })
+  
+  # Cards and panels on the Expert Overview jump to the matching sidebar section.
+  # Updating expert_section triggers the observer above, so the page switches,
+  # the sidebar highlight moves and the Basic/Expert toggle follows.
+  observeEvent(input$ex_go, {
+    updateRadioGroupButtons(session, "expert_section", selected = input$ex_go)
   })
   
   # Expert filters reset
@@ -2223,10 +2313,6 @@ server <- function(input, output, session) {
   })
   
   # ==========================================================
-  # EXPERT MODE: STATISTICAL TESTS
-  # ==========================================================
-  
-  # ==========================================================
   # EXPERT MODE: FOUR SMALL TABLES
   # ==========================================================
   
@@ -2375,7 +2461,7 @@ server <- function(input, output, session) {
     validate(need(!is.null(km), "Not enough data to draw this chart."))
     
     plot_curves(km, cumulative = FALSE, y_title = "Patients still event-free")
-    
+  
   })
 }
 
