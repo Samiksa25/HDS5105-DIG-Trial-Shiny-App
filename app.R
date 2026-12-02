@@ -1,5 +1,3 @@
-
-
 # ============================================================
 # DIG TRIAL EXPLORER
 # ============================================================
@@ -245,16 +243,111 @@ ex_go_js <- function(target) {
   )
 }
 
-# Clickable card that jumps to a sidebar section in Expert mode
-ex_nav_card <- function(target, icon, title, desc) {
+
+# ------------------------------------------------------------
+# Expert Overview: summary cards with little static thumbnails
+# ------------------------------------------------------------
+
+sum_teal  <- "#1FA67A"
+sum_coral <- "#F08A68"
+sum_blue  <- "#1F4E79"
+sum_purp  <- "#5B48C9"
+
+# Small inline-SVG pictures. They are decoration only, not real data.
+thumb_pyramid <- local({
+  l <- c(10, 25, 45, 62, 55, 38, 22, 9)
+  r <- c(14, 30, 50, 66, 58, 40, 24, 11)
+  y <- 8 + (seq_along(l) - 1) * 13
+  HTML(paste0(
+    '<svg viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg">',
+    paste0(sprintf('<rect x="%d" y="%d" width="%d" height="10" fill="%s"/>',
+                   110 - l, y, l, sum_coral), collapse = ""),
+    paste0(sprintf('<rect x="110" y="%d" width="%d" height="10" fill="%s"/>',
+                   y, r, sum_teal), collapse = ""),
+    '<line x1="110" y1="4" x2="110" y2="114" stroke="#b8c0cc"/></svg>'
+  ))
+})
+
+thumb_bars <- HTML(paste0(
+  '<svg viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg">',
+  '<rect x="30"  y="60" width="22" height="46" fill="', sum_teal,  '"/>',
+  '<rect x="54"  y="52" width="22" height="54" fill="', sum_coral, '"/>',
+  '<rect x="98"  y="22" width="22" height="84" fill="', sum_teal,  '"/>',
+  '<rect x="122" y="18" width="22" height="88" fill="', sum_coral, '"/>',
+  '<rect x="166" y="64" width="22" height="42" fill="', sum_teal,  '"/>',
+  '<rect x="190" y="64" width="22" height="42" fill="', sum_coral, '"/>',
+  '<line x1="16" y1="106" x2="214" y2="106" stroke="#d3dae4"/></svg>'
+))
+
+thumb_effect <- HTML(paste0(
+  '<svg viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg">',
+  '<line x1="150" y1="8" x2="150" y2="110" stroke="#9aa5b5" stroke-dasharray="3 3"/>',
+  '<line x1="62"  y1="34" x2="112" y2="34" stroke="', sum_blue, '" stroke-width="2"/>',
+  '<circle cx="86"  cy="34" r="4.5" fill="', sum_blue, '"/>',
+  '<line x1="112" y1="62" x2="150" y2="62" stroke="', sum_blue, '" stroke-width="2"/>',
+  '<circle cx="132" cy="62" r="4.5" fill="', sum_blue, '"/>',
+  '<line x1="140" y1="90" x2="172" y2="90" stroke="', sum_blue, '" stroke-width="2"/>',
+  '<circle cx="152" cy="90" r="4.5" fill="', sum_blue, '"/></svg>'
+))
+
+thumb_km <- HTML(paste0(
+  '<svg viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg">',
+  '<polyline fill="none" stroke="', sum_teal, '" stroke-width="2.5" ',
+  'points="14,16 40,16 40,26 66,26 66,38 100,38 100,52 140,52 140,62 176,62 176,70 208,70"/>',
+  '<polyline fill="none" stroke="', sum_coral, '" stroke-width="2.5" stroke-dasharray="5 3" ',
+  'points="14,16 34,16 34,32 60,32 60,48 96,48 96,64 130,64 130,78 170,78 170,90 208,90"/>',
+  '<polyline fill="none" stroke="#b8c0cc" points="12,8 12,108 214,108"/></svg>'
+))
+
+thumb_subgroups <- local({
+  x  <- c(98, 118, 90, 110, 132, 82)
+  lo <- c(70,  92, 62,  84,  98, 54)
+  hi <- c(124, 142, 118, 138, 160, 108)
+  y  <- 14 + (seq_along(x) - 1) * 18
+  HTML(paste0(
+    '<svg viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg">',
+    '<line x1="116" y1="4" x2="116" y2="114" stroke="#9aa5b5" stroke-dasharray="3 3"/>',
+    paste0(sprintf('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2"/>',
+                   lo, y, hi, y, sum_purp), collapse = ""),
+    paste0(sprintf('<rect x="%d" y="%d" width="9" height="9" fill="%s"/>',
+                   x - 4, y - 4, sum_purp), collapse = ""),
+    '</svg>'
+  ))
+})
+
+thumb_safety <- local({
+  len <- c(150, 70, 62, 12, 8, 5)
+  y   <- 14 + (seq_along(len) - 1) * 18
+  HTML(paste0(
+    '<svg viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg">',
+    paste0(sprintf('<rect x="20" y="%d" width="40" height="5" rx="2" fill="#c9d1dc"/>', y - 2), collapse = ""),
+    paste0(sprintf('<line x1="68" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2"/>',
+                   y, 68 + len, y, sum_blue), collapse = ""),
+    paste0(sprintf('<circle cx="%d" cy="%d" r="4.5" fill="%s"/>',
+                   68 + len, y, sum_blue), collapse = ""),
+    '</svg>'
+  ))
+})
+
+# One summary card. The whole card is clickable and jumps to `target`.
+ex_summary_card <- function(target, kicker, title, thumb, text_ui, link) {
   div(
-    class = "ex-nav-card",
+    class = "ex-sum-card",
     onclick = ex_go_js(target),
-    bs_icon(icon),
-    div(class = "ex-nav-title", title),
-    p(class = "ex-nav-desc", desc),
-    div(class = "ex-nav-go", "Open ", bs_icon("arrow-right"))
+    div(class = "ex-sum-thumb", thumb),
+    div(
+      class = "ex-sum-body",
+      div(class = "ex-sum-kicker", kicker),
+      div(class = "ex-sum-title", title),
+      text_ui,
+      div(class = "ex-sum-link", link, " →")
+    )
   )
+}
+
+# Text that the server fills in from the filtered data
+ex_sum_text <- function(id) {
+  textOutput(id, container = function(...) p(class = "ex-sum-text", ...))
 }
 
 outcome_variables <- c(
@@ -819,87 +912,48 @@ ui <- page_navbar(
             div(
               class = "dashboard-header",
               h2("DIG Trial Dashboard"),
-              p("An overview of trial participants, treatment outcomes and data quality.")
-            ),
-            
-            # One card for every page in the sidebar
-            div(
-              class = "ex-nav-grid",
-              ex_nav_card("Baseline",  "people",        "Baseline",
-                          "Who took part and whether the groups started out alike."),
-              ex_nav_card("Outcomes",  "bar-chart",     "Outcomes",
-                          "Results, effect sizes and statistical tests."),
-              ex_nav_card("Survival",  "clock-history", "Survival",
-                          "Kaplan–Meier curves for time to event."),
-              ex_nav_card("Subgroups", "diagram-3",     "Subgroups",
-                          "Does the effect differ by age, sex, race or diabetes?"),
-              ex_nav_card("Safety",    "shield-check",  "Safety & data quality",
-                          "Recorded events and missing data.")
+              p("A snapshot of each section. Choose Read more for the full analysis.")
             ),
             
             div(
-              class = "dashboard-panel panel-link",
-              onclick = ex_go_js("Baseline"),
-              h4("Key figures", span(class = "panel-link-hint", "View baseline →")),
-              tags$table(
-                class = "table table-bordered kpi-table",
-                tags$thead(
-                  tags$tr(
-                    tags$th("Total patients"),
-                    tags$th("Hospitalisations"),
-                    tags$th("Overall mortality"),
-                    tags$th("Complete records")
-                  )
-                ),
-                tags$tbody(
-                  tags$tr(
-                    tags$td(textOutput("kpi_patients", inline = TRUE)),
-                    tags$td(textOutput("kpi_hospitalisations", inline = TRUE)),
-                    tags$td(textOutput("kpi_mortality", inline = TRUE)),
-                    tags$td(textOutput("kpi_complete", inline = TRUE))
-                  )
-                )
-              )
+              class = "ex-legend",
+              span(class = "ex-legend-item",
+                   span(class = "ex-legend-line", style = paste0("background:", treatment_colours[["Digoxin"]])),
+                   "Digoxin"),
+              span(class = "ex-legend-item",
+                   span(class = "ex-legend-line", style = paste0("background:", treatment_colours[["Placebo"]])),
+                   "Placebo")
             ),
             
             div(
-              class = "dashboard-panel panel-link",
-              onclick = ex_go_js("Outcomes"),
-              h4("Treatment outcomes", span(class = "panel-link-hint", "View results →")),
-              p("Observed outcome percentages in the Placebo and Digoxin groups."),
-              plotlyOutput("expert_outcome_plot", height = "370px"),
+              class = "ex-sum-grid",
               
-              chart_note("Each pair of bars compares the Placebo and Digoxin groups on one outcome. A shorter bar means fewer patients had that event. These are plain percentages, so a small gap could just be chance.")
-            ),
-            
-            fluidRow(
-              
-              column(
-                6,
-                div(
-                  class = "dashboard-panel panel-link",
-                  onclick = ex_go_js("Outcomes"),
-                  h4("Treatment effect estimates", span(class = "panel-link-hint", "View results →")),
-                  div(class = "small-table", tableOutput("tbl_effect")),
-                  div(
-                    class = "chart-explanation",
-                    "Risk difference = Digoxin risk minus Placebo risk (percentage points). Relative risk = Digoxin risk divided by Placebo risk. Both with 95% CI."
-                  )
-                )
+              ex_summary_card(
+                "Baseline", "WHO TOOK PART", "Baseline", thumb_pyramid,
+                ex_sum_text("ex_sum_baseline"), "Read more in Baseline"
               ),
-              
-              column(
-                6,
-                div(
-                  class = "dashboard-panel panel-link",
-                  onclick = ex_go_js("Survival"),
-                  h4("Cumulative incidence", span(class = "panel-link-hint", "View survival →")),
-                  plotlyOutput("ci_overview", height = "340px"),
-                  
-                  chart_note("The share of patients hospitalised over time. A lower line means fewer hospital stays.")
-                )
+              ex_summary_card(
+                "Outcomes", "WHAT HAPPENED", "Outcomes", thumb_bars,
+                ex_sum_text("ex_sum_outcomes"), "Read more in Outcomes"
+              ),
+              ex_summary_card(
+                "Outcomes", "HOW BIG THE DIFFERENCE WAS", "Effect sizes", thumb_effect,
+                ex_sum_text("ex_sum_effect"), "Read more in Outcomes"
+              ),
+              ex_summary_card(
+                "Survival", "OVER TIME", "Survival", thumb_km,
+                ex_sum_text("ex_sum_survival"), "Read more in Survival"
+              ),
+              ex_summary_card(
+                "Subgroups", "WHO BENEFITED", "Subgroups", thumb_subgroups,
+                p(class = "ex-sum-text",
+                  "Effect in each age, sex, race and diabetes group, with 95% confidence intervals."),
+                "Read more in Subgroups"
+              ),
+              ex_summary_card(
+                "Safety", "IS THE DATA COMPLETE", "Safety & data quality", thumb_safety,
+                ex_sum_text("ex_sum_safety"), "Read more in Safety"
               )
-              
             )
             
           )
@@ -984,6 +1038,16 @@ ui <- page_navbar(
               class = "dashboard-panel",
               h4("Outcome counts"),
               div(class = "small-table", tableOutput("tbl_outcomes"))
+            ),
+            
+            div(
+              class = "dashboard-panel",
+              h4("Treatment effect estimates"),
+              div(class = "small-table", tableOutput("tbl_effect")),
+              div(
+                class = "chart-explanation",
+                "Risk difference = Digoxin risk minus Placebo risk (percentage points). Relative risk = Digoxin risk divided by Placebo risk. Both with 95% CI."
+              )
             ),
             
             div(
@@ -1488,20 +1552,6 @@ ui <- page_navbar(
         border-bottom: 2px solid #1f4e79;
       }
 
-      /* Key figures table */
-      .kpi-table td {
-        font-family: Georgia, 'Times New Roman', serif;
-        font-size: 24px;
-        font-weight: 700;
-        color: #1f3a5f;
-        text-align: center;
-        padding: 14px 10px !important;
-      }
-
-      .kpi-table th {
-        text-align: center;
-      }
-
       /* Compact tables */
       .small-table { max-width: 760px; }
       .small-table table { font-size: 12.5px; }
@@ -1611,45 +1661,49 @@ ui <- page_navbar(
       background: #1e3a8a !important; color: #ffffff !important;
     }
 
-    /* EXPERT OVERVIEW: clickable section cards */
-    .ex-nav-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
+    /* EXPERT OVERVIEW: summary cards */
+    .ex-legend {
+      display: flex; gap: 18px; margin: 0 0 16px;
+      font-size: 12.5px; color: #5c6675;
     }
-    .ex-nav-card {
-      cursor: pointer;
-      border: 1px solid #c9d3e0;
-      border-left: 4px solid #1f4e79;
-      border-radius: 8px;
-      background: #f6f9fc;
-      padding: 14px 16px;
-      transition: transform .15s, box-shadow .15s, background .15s;
-    }
-    .ex-nav-card:hover {
-      transform: translateY(-3px);
-      background: #ffffff;
-      box-shadow: 0 8px 20px rgba(30, 55, 90, .14);
-    }
-    .ex-nav-card .bi { color: #1f4e79; width: 1.4em; height: 1.4em; }
-    .ex-nav-title {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-weight: 700; font-size: 17px; color: #1f3a5f;
-      margin: 6px 0 4px;
-    }
-    .ex-nav-desc { font-size: 12.5px; color: #5c6675; line-height: 1.5; margin: 0; }
-    .ex-nav-go { font-size: 12.5px; font-weight: 700; color: #1667d0; margin-top: 8px; }
+    .ex-legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .ex-legend-line { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
 
-    /* Overview panels that link to a detail page */
-    .dashboard-panel.panel-link { cursor: pointer; }
-    .panel-link-hint {
-      display: inline-block; margin-left: 10px;
-      font-size: 12.5px; font-weight: 600; color: #1667d0;
-      font-family: Helvetica, Arial, sans-serif;
+    .ex-sum-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
     }
-    .dashboard-panel.panel-link:hover h4 { text-decoration: underline; }
-    .dashboard-panel.panel-link .html-widget { cursor: default; }
+    @media (max-width: 1100px) { .ex-sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px)  { .ex-sum-grid { grid-template-columns: 1fr; } }
+
+    .ex-sum-card {
+      cursor: pointer; background: #ffffff;
+      border: 1px solid #dbe1ea; border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .ex-sum-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(30, 55, 90, .14);
+    }
+    .ex-sum-thumb {
+      background: #f6f9fc; border-bottom: 1px solid #e6ebf2;
+      padding: 18px 22px; height: 150px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ex-sum-thumb svg { width: 100%; height: 100%; max-width: 260px; }
+    .ex-sum-body { padding: 14px 18px 16px; display: flex; flex-direction: column; flex: 1; }
+    .ex-sum-kicker {
+      font-size: 10.5px; font-weight: 700; letter-spacing: .8px; color: #6b7686;
+    }
+    .ex-sum-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 20px; font-weight: 700; color: #1f3a5f; margin: 4px 0 6px;
+    }
+    .ex-sum-text { font-size: 13px; line-height: 1.55; color: #4a5568; margin: 0 0 10px; }
+    .ex-sum-link { margin-top: auto; font-size: 13px; font-weight: 700; color: #1667d0; }
+    .ex-sum-card:hover .ex-sum-link { text-decoration: underline; }
   ")),
   
   # ----------------------------------------------------------
@@ -1781,7 +1835,7 @@ server <- function(input, output, session) {
     ))
   })
   
-  # Cards and panels on the Expert Overview jump to the matching sidebar section.
+  # Cards on the Expert Overview jump to the matching sidebar section.
   # Updating expert_section triggers the observer above, so the page switches,
   # the sidebar highlight moves and the Basic/Expert toggle follows.
   observeEvent(input$ex_go, {
@@ -2118,44 +2172,67 @@ server <- function(input, output, session) {
   
   
   # ==========================================================
-  # EXPERT MODE: KPIs
+  # EXPERT MODE: OVERVIEW SUMMARY TEXT
   # ==========================================================
   
-  output$kpi_patients <- renderText({
-    format(nrow(expert_data()), big.mark = ",")
-  })
+  no_match <- "No patients match the selected filters."
   
-  output$kpi_hospitalisations <- renderText({
-    
-    d <- expert_data()
-    
-    n <- sum(d$HOSP == 1, na.rm = TRUE)
-    den <- sum(!is.na(d$HOSP))
-    
-    if (den == 0) {
-      return("Not available")
-    }
-    
-    paste0(
-      format(n, big.mark = ","), " (", round(100 * n / den, 1), "%)"
+  output$ex_sum_baseline <- renderText({
+    d <- expert_data() |> filter(!is.na(group))
+    if (nrow(d) == 0) return(no_match)
+    m <- tapply(d$AGE, d$group, mean, na.rm = TRUE)
+    sprintf(
+      "%s patients with heart failure. Mean age %.1f (Placebo) vs %.1f (Digoxin), so the groups started out alike.",
+      format(nrow(d), big.mark = ","), m[["Placebo"]], m[["Digoxin"]]
     )
-    
   })
   
-  output$kpi_mortality <- renderText({
-    fmt_pct(safe_percent(expert_data()$DEATH))
-  })
-  
-  output$kpi_complete <- renderText({
-    
+  output$ex_sum_outcomes <- renderText({
     d <- expert_data()
-    
-    if (nrow(d) == 0) {
-      return("Not available")
-    }
-    
-    fmt_pct(mean(complete.cases(d)) * 100)
-    
+    if (nrow(d) == 0) return(no_match)
+    a <- rd_stats(d, "Death", "DEATH")
+    b <- rd_stats(d, "DWHF", "DWHF")
+    if (!is.finite(a$rd) || !is.finite(b$rd)) return("Not enough data.")
+    sprintf(
+      "Death: %.1f%% on Digoxin vs %.1f%% on Placebo. Death or worsening heart failure: %.1f%% vs %.1f%%.",
+      100 * a$e1 / a$n1, 100 * a$e0 / a$n0,
+      100 * b$e1 / b$n1, 100 * b$e0 / b$n0
+    )
+  })
+  
+  output$ex_sum_effect <- renderText({
+    d <- expert_data()
+    if (nrow(d) == 0) return(no_match)
+    r <- rd_stats(d, "DWHF", "DWHF")
+    if (!is.finite(r$rd)) return("Not enough data.")
+    sprintf(
+      "Death or worsening HF: risk difference %.1f points (95%% CI %.1f to %.1f), relative risk %.2f. Left of zero favours Digoxin.",
+      r$rd, r$rd_lo, r$rd_hi, r$rr
+    )
+  })
+  
+  output$ex_sum_survival <- renderText({
+    d <- expert_data()
+    if (nrow(d) == 0) return(no_match)
+    k1 <- km_curves(d, "DEATHDAY", "DEATH")
+    k2 <- km_curves(d, "DWHFDAYS", "DWHF")
+    if (is.null(k1) || is.null(k2)) return("Not enough data.")
+    sprintf(
+      "Time to death: log-rank p = %s. Time to death or worsening heart failure: p = %s.",
+      format.pval(k1$p, digits = 2), format.pval(k2$p, digits = 2)
+    )
+  })
+  
+  output$ex_sum_safety <- renderText({
+    d <- expert_data()
+    if (nrow(d) == 0) return(no_match)
+    miss <- colMeans(is.na(d))
+    if (max(miss) == 0) return("No missing values for the selected patients.")
+    worst <- names(which.max(miss))
+    sprintf(
+      "%.1f%% of records are complete across all variables. Most missing: %s (%.1f%%).",
+      mean(complete.cases(d)) * 100, worst, 100 * max(miss)
+    )
   })
   
   
@@ -2267,11 +2344,10 @@ server <- function(input, output, session) {
   # ==========================================================
   
   output$rd_outcomes <- renderPlotly({ make_rd_plot(expert_data()) })
-  output$ci_overview <- renderPlotly({ make_ci_plot(expert_data()) })
   output$ci_outcomes <- renderPlotly({ make_ci_plot(expert_data()) })
   
   
-  # OUTCOME PLOT FUNCTION
+  # OUTCOME PLOT FUNCTION (used by the Safety page)
   make_outcome_plot <- function(d) {
     
     validate(need(nrow(d) > 0, "No patients match the selected filters."))
@@ -2308,12 +2384,8 @@ server <- function(input, output, session) {
     
   }
   
-  output$expert_outcome_plot <- renderPlotly({
-    make_outcome_plot(expert_data())
-  })
-  
   # ==========================================================
-  # EXPERT MODE: FOUR SMALL TABLES
+  # EXPERT MODE: SMALL TABLES
   # ==========================================================
   
   # 1. Baseline characteristics
@@ -2461,7 +2533,7 @@ server <- function(input, output, session) {
     validate(need(!is.null(km), "Not enough data to draw this chart."))
     
     plot_curves(km, cumulative = FALSE, y_title = "Patients still event-free")
-  
+    
   })
 }
 
