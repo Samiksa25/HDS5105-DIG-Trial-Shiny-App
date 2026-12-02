@@ -1197,6 +1197,7 @@ ui <- page_navbar(
   
   title = tagList(bs_icon("heart-pulse", style = "color: #2a9ee6;"), " DIG Trial"),
   id = "main_nav",
+  window_title = "DIG Trial",
   
   theme = bs_theme(
     version = 5,
