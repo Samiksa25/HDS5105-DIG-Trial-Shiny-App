@@ -4,11 +4,11 @@
 
 An interactive Shiny app that turns the Digitalis Investigation Group (DIG) trial into clear, explorable charts. In the trial, 6,800 people with heart failure were randomly given either digoxin or a placebo. The app shows who took part, what changed, and who benefited most.
 
+**Live app:** <https://isla-yao.shinyapps.io/HDS5105-DIG-Trial-Shiny-App/>
+
 ## Overview
 
-The app has two modes. **Basic** mode is written for non-specialists: it explains the trial's findings in plain language, using simple histograms and bar charts. **Expert** mode is for readers who want more detail, including statistical tests and effect estimates. Use the Basic / Expert switch in the top-right corner to move between them.
-
-Below is a preview of the Basic mode home page.
+The app has two modes. **Basic** mode is written for non-specialists: it explains the trial's findings in plain language, using simple histograms and bar charts. **Expert** mode is for readers who want more detail, including survival curves, effect estimates and statistical tests. Use the Basic / Expert switch in the top-right corner to move between them.
 
 ![Basic mode home page](docs/images/overview.png)
 
@@ -24,31 +24,39 @@ Basic mode is designed for people with no medical or statistics background. To k
 
 ![Who benefited most? Results by age group](docs/images/benefit.png)
 
+The filters in the sidebar (sex, race and age) update every Basic chart.
+
 ## Expert mode
 
-Expert mode is for readers with a clinical or statistical background. Basic mode tells the story of the DIG trial in plain language. Expert mode shows the numbers behind that story: group comparisons, effect estimates with confidence intervals, statistical tests and data quality checks. All results update with the Expert filters (sex, race and age).
+Expert mode is for readers with a clinical or statistical background. Basic mode tells the story of the DIG trial in plain language; Expert mode shows the numbers behind that story. A dark sidebar holds the six sections and a separate set of filters, so Expert results can be filtered without changing Basic mode.
+
+The Expert Overview is a summary page: each card shows a thumbnail of one section's key chart and a one-line finding, and opens that section in full.
 
 ![Expert mode overview](docs/images/expert_overview.png)
 
 ### Sections
 
-- **Overview** – A one-page summary: total patients, hospitalisations, overall mortality and the share of complete records, followed by the main outcome comparison, effect estimates and key test results.
-- **Baseline** – Checks whether randomisation produced comparable groups. Compares age, BMI, sex, race, diabetes and hypertension between the Placebo and Digoxin arms, using an age pyramid, BMI-by-age lines and summary tables.
-- **Outcomes** – Compares mortality, hospitalisation, and death or worsening heart failure between arms. Reports event counts, risk differences and relative risks with 95% confidence intervals, plus chi-square and Welch t-test results.
-- **Survival** – Checks that the time-to-event variables (DEATHDAY, DWHFDAYS) are complete and coded consistently before any Kaplan–Meier or Cox analysis is attempted.
-- **Subgroups** – Shows death or worsening heart failure by age group and diabetes status. These are descriptive comparisons, not formal interaction tests.
-- **Safety** – Repeats the outcome comparison as a safety check, and reports missing data for each variable so readers can judge how complete the dataset is.
+- **Overview** – One card per section, each with a thumbnail and a short result. Click a card to open the full analysis.
+- **Baseline** – Checks whether randomisation produced comparable groups, using a balance plot of standardised differences, an age pyramid, BMI by age and a summary table.
+- **Outcomes** – Compares mortality, hospitalisation, and death or worsening heart failure. Shows event counts, risk differences and relative risks with 95% confidence intervals, cumulative incidence over time and key statistical tests.
+- **Survival** – Kaplan–Meier curves for each outcome, with a log-rank test.
+- **Subgroups** – A forest plot of relative risk with 95% confidence intervals by age, sex, race and diabetes. These are descriptive estimates, not formal interaction tests.
+- **Safety** – Repeats the outcome comparison as a safety check, with a heatmap showing where data are missing.
+
+**Kaplan–Meier curves** show how the share of event-free patients changes over time in each group.
+
+![Kaplan–Meier curves on the Survival page](docs/images/km_curve.png)
+
+**The forest plot** shows whether the effect of digoxin looks similar across groups of patients.
+
+![Subgroup forest plot](docs/images/forest_plot.png)
 
 Each chart has a short "What this shows" note underneath, so results can be read correctly without leaving the page.
 
-### Contributions
-
-- **Live app:** (<https://bcji3b-samiksha-gaikwad.shinyapps.io/HDS5105-DIG-Trial-Shiny-App/>)
-- Live app: <https://isla-yao.shinyapps.io/HDS5105-DIG-Trial-Shiny-App/>
-
 ## Running locally
 
-1. Clone this repository and open the project in RStudio.
-2. Install the required packages:
-   `install.packages(c("shiny", "bslib", "ggplot2", "dplyr", "hrbrthemes", "tidyr", "bsicons", "plotly", "shinyWidgets", "shinyjs", "htmlwidgets"))`
-3. Run `shiny::runApp()`.
+1.  Clone this repository and open the project in RStudio.
+
+2.  Install the required packages: `install.packages(c("shiny", "bslib", "ggplot2", "dplyr", "hrbrthemes", "tidyr", "bsicons", "plotly", "shinyWidgets", "shinyjs", "htmlwidgets", "survival"))`
+
+3.  Run `shiny::runApp()`.
