@@ -29,6 +29,7 @@ The filters in the sidebar (sex, race and age) update every Basic chart.
 ## Expert mode
 
 Expert mode is for readers with a clinical or statistical background. Basic mode tells the story of the DIG trial in plain language; Expert mode shows the numbers behind that story. A dark sidebar holds the six sections and a separate set of filters, so Expert results can be filtered without changing Basic mode.
+**Live app:** https://bcji3b-samiksha-gaikwad.shinyapps.io/HDS5105-DIG-Trial-Shiny-App/
 
 The Expert Overview is a summary page: each card shows a thumbnail of one section's key chart and a one-line finding, and opens that section in full.
 
